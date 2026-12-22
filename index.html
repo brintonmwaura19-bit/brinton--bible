@@ -3,82 +3,875 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10251d">
-<title>The Brinton Bible</title>
+<meta name="theme-color" content="#174b36" id="themeColor">
+<title>The Brinton Bible 2.0</title>
 <style>
-:root{--bg:#f5f3eb;--paper:#fffdf7;--ink:#24332b;--green:#174b36;--gold:#c69b43;--muted:#718077}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Georgia,serif}
-header{background:linear-gradient(120deg,#10251d,#236044);color:white;padding:26px 18px 22px;text-align:center}
-header h1{margin:0;font-size:clamp(27px,6vw,40px);letter-spacing:.4px}header p{margin:4px 0 0;color:#e4eadf}
-main{max-width:900px;margin:22px auto;padding:0 14px 40px}
-.card{background:var(--paper);border:1px solid #e4dfd0;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 5px 18px #263b2910}
-h2{font-size:22px;margin:0 0 12px;color:var(--green)}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label{display:block;font:600 13px Arial,sans-serif;color:var(--muted);margin-bottom:5px}
-select,input,textarea,button{font:16px Arial,sans-serif;border-radius:10px;padding:12px;border:1px solid #d5d5c9;background:white;color:var(--ink);width:100%}
-button{background:var(--green);color:white;border:0;font-weight:700;cursor:pointer}
-button.secondary{background:#e8eee8;color:var(--green);border:1px solid #cbd8cc}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{width:auto;flex:1;min-width:120px}
-#passage{font-size:19px;white-space:pre-wrap}.verse{padding:10px 0;border-bottom:1px solid #eee9dd}.verse:last-child{border:0}.verse b{color:#a47722;font:700 13px Arial,sans-serif;margin-right:8px}
-#status{color:var(--muted);font:14px Arial,sans-serif;margin-top:10px}
-small,.muted{color:var(--muted)}
+:root{
+  color-scheme:light;
+  --bg:#f3f0e7;--paper:#fffdf8;--ink:#26362d;--green:#174b36;
+  --green2:#286b4b;--gold:#c69b43;--muted:#718077;--line:#e7e0d1;
+  --soft:#edf3ed;--shadow:0 8px 25px rgba(35,54,42,.08);
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101713;--paper:#19231d;--ink:#edf3ed;--green:#9bc9a8;
+  --green2:#b5dfbd;--gold:#e0bd70;--muted:#a2b1a6;--line:#304037;
+  --soft:#223128;--shadow:0 8px 25px rgba(0,0,0,.22);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Georgia,serif;transition:background .2s,color .2s}
+header{background:linear-gradient(125deg,#10251d,#1c6544 65%,#a47a32);color:#fff;padding:25px 16px 22px}
+.header-inner{max-width:960px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand-kicker{font:700 11px/1.4 Arial,sans-serif;letter-spacing:2.5px;text-transform:uppercase;color:#f0d99e}
+header h1{margin:5px 0 0;font-size:clamp(27px,6vw,40px);line-height:1.15}
+header p{margin:6px 0 0;color:#e5eee6}
+.theme-toggle{width:auto;min-width:112px;background:#fff;color:#174b36;border:1px solid #ffffff70;padding:10px 13px}
+main{max-width:960px;margin:22px auto;padding:0 14px 38px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+h2{font-size:22px;line-height:1.3;margin:0 0 12px;color:var(--green)}
+label{display:block;font:700 12px Arial,sans-serif;letter-spacing:.5px;color:var(--muted);margin:0 0 5px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+select,input,textarea,button{font:15px Arial,sans-serif;border-radius:10px;padding:11px 12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);width:100%}
+button{background:var(--green);color:#fff;border-color:var(--green);font-weight:700;cursor:pointer;transition:filter .15s,transform .15s}
+button:hover{filter:brightness(1.08)}
+button:active{transform:scale(.98)}
+button.secondary{background:var(--soft);color:var(--green);border:1px solid var(--line)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{width:auto;flex:1;min-width:120px}
+#status,.muted,.hint{color:var(--muted);font:13px/1.5 Arial,sans-serif}
+#status{margin:12px 0}
+.verse{display:flex;align-items:flex-start;gap:9px;padding:11px 9px;border-bottom:1px solid var(--line);border-radius:8px;cursor:pointer;transition:background .15s}
+.verse:last-child{border-bottom:0}
+.verse:hover{background:var(--soft)}
+.verse.selected{outline:2px solid var(--gold);outline-offset:-2px}
+.verse b{color:var(--gold);font:700 13px Arial,sans-serif;min-width:23px;padding-top:3px}
+.verse-text{flex:1}
+.verse-tools{display:flex;gap:5px}
+.verse-tools button{width:auto;padding:5px 8px;font-size:12px;min-width:0}
+.highlight-yellow{background:#f8e49a!important;color:#352b13!important}
+.highlight-green{background:#b9e2b9!important;color:#18351d!important}
+.highlight-blue{background:#b9d8f5!important;color:#142c45!important}
+.highlight-pink{background:#f1c1dc!important;color:#482039!important}
+.highlight-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.highlight-bar strong{font:700 12px Arial,sans-serif;color:var(--muted);margin-right:3px}
+.swatch{width:34px;height:34px;min-width:34px;padding:0;border:2px solid #ffffff80;border-radius:50%}
+.swatch[aria-label="Yellow highlighter"]{background:#f2d36b}
+.swatch[aria-label="Green highlighter"]{background:#8ecb91}
+.swatch[aria-label="Blue highlighter"]{background:#8bbce9}
+.swatch[aria-label="Pink highlighter"]{background:#e5a4c8}
+.clear-highlight{width:auto;padding:7px 10px;font-size:12px;margin-left:auto}
+.daily-box{background:linear-gradient(135deg,#f4ead0,#e4efdf);color:#26362d;border:1px solid #dfd1ad}
+[data-theme="dark"] .daily-box{background:linear-gradient(135deg,#283323,#20372a);color:#f0f4e9;border-color:#43533d}
+.daily-label{font:700 11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#9a742e}
+[data-theme="dark"] .daily-label{color:#e0bd70}
+#daily{font:19px/1.6 Georgia,serif;color:inherit}
 .note{min-height:90px;resize:vertical}
-.saved-item{padding:10px 0;border-bottom:1px solid #eee9dd}
-footer{text-align:center;color:var(--muted);font:13px Arial,sans-serif;padding:20px}
-@media(max-width:560px){.controls{grid-template-columns:1fr}main{margin-top:12px}.card{padding:15px}}
+.saved-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.saved-item:last-child{border-bottom:0}
+.saved-item p{margin:4px 0 8px}
+.saved-item button{width:auto;padding:6px 9px;font-size:12px;margin-right:5px}
+.saved-ref{font-weight:700;color:var(--green)}
+.result-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.result-item:last-child{border-bottom:0}
+.result-item button{width:auto;padding:6px 9px;font-size:12px;margin-top:7px}
+.empty{color:var(--muted);font:13px Arial,sans-serif;padding:8px 0}
+footer{text-align:center;color:var(--muted);font:12px/1.6 Arial,sans-serif;padding:20px 12px}
+@media(max-width:600px){
+ .header-inner{align-items:flex-start}
+ .theme-toggle{min-width:94px;padding:9px 8px;font-size:13px}
+ main{margin-top:12px;padding:0 10px 30px}
+ .card{padding:14px;border-radius:14px}
+ .controls{grid-template-columns:1fr}
+ .actions button{min-width:105px}
+ .verse{gap:6px;padding:10px 5px}
+ .verse-tools{flex-direction:column}
+ .clear-highlight{margin-left:0}
+}
 </style>
 </head>
 <body>
-<header><h1>✦ The Brinton Bible</h1><p>Read, reflect, and keep the Word close.</p></header>
+<header>
+ <div class="header-inner">
+  <div>
+   <div class="brand-kicker">Read · Reflect · Grow</div>
+   <h1>The Brinton Bible</h1>
+   <p>God's Word. A new way to read, learn and grow.</p>
+  </div>
+  <button class="theme-toggle" id="themeToggle" type="button">Dark mode</button>
+ </div>
+</header>
+
 <main>
 <section class="card">
-<h2>Read the Bible</h2>
-<div class="controls">
-<div><label for="book">BOOK</label><select id="book"></select></div>
-<div><label for="chapter">CHAPTER</label><select id="chapter"></select></div>
-</div>
-<div class="actions"><button id="load">Read chapter</button><button class="secondary" id="speak">🔊 Read aloud</button></div>
-<p id="status">Choose a book and chapter, then tap Read chapter. An internet connection is needed to load Bible text.</p>
-<div id="passage"></div>
+ <h2>Read the Bible</h2>
+ <div class="controls">
+  <div><label for="book">BOOK</label><select id="book"></select></div>
+  <div><label for="chapter">CHAPTER</label><select id="chapter"></select></div>
+ </div>
+ <div class="actions">
+  <button id="load" type="button">Read chapter</button>
+  <button class="secondary" id="speak" type="button">Read aloud</button>
+  <button class="secondary" id="stopSpeak" type="button">Stop audio</button>
+ </div>
+ <p id="status" role="status">Choose a book and chapter, then tap Read chapter. An internet connection is needed to load Bible text.</p>
+ <div class="highlight-bar" aria-label="Verse highlighter">
+  <strong>HIGHLIGHT SELECTED VERSE</strong>
+  <button class="swatch" type="button" aria-label="Yellow highlighter" title="Yellow" data-color="yellow"></button>
+  <button class="swatch" type="button" aria-label="Green highlighter" title="Green" data-color="green"></button>
+  <button class="swatch" type="button" aria-label="Blue highlighter" title="Blue" data-color="blue"></button>
+  <button class="swatch" type="button" aria-label="Pink highlighter" title="Pink" data-color="pink"></button>
+  <button class="secondary clear-highlight" id="clearHighlight" type="button">Clear highlight</button>
+ </div>
+ <p class="hint">Tap a verse to select it, then choose a highlighter colour. Your highlights are saved on this device.</p>
+ <div id="passage"></div>
 </section>
+
 <section class="card">
-<h2>Find a verse</h2>
-<p class="muted">Enter a Bible reference, for example John 3:16 or Psalm 23.</p>
-<div class="controls"><div style="grid-column:1/-1"><label for="reference">BIBLE REFERENCE</label><input id="reference" placeholder="John 3:16"></div></div>
-<div class="actions"><button id="find">Find verse</button></div>
-<div id="searchResult"></div>
+ <h2>Find a verse</h2>
+ <p class="muted">Enter a Bible reference, for example John 3:16 or Psalm 23.</p>
+ <div class="controls">
+  <div style="grid-column:1/-1"><label for="reference">BIBLE REFERENCE</label><input id="reference" placeholder="John 3:16"></div>
+ </div>
+ <div class="actions"><button id="find" type="button">Find verse</button></div>
+ <div id="searchResult"></div>
 </section>
-<section class="card">
-<h2>Verse of the day</h2>
-<p id="daily" class="muted">A daily verse will appear here.</p>
-<button class="secondary" id="newDaily">Show another verse</button>
+
+<section class="card daily-box">
+ <div class="daily-label">A moment in scripture</div>
+ <h2 style="color:inherit">Verse of the day</h2>
+ <p id="daily">Loading today's verse...</p>
+ <div class="actions">
+  <button class="secondary" id="newDaily" type="button">Show another verse</button>
+  <button class="secondary" id="saveDaily" type="button">Save verse</button>
+ </div>
 </section>
+
 <section class="card">
-<h2>My bookmarks & notes</h2>
-<p class="muted">Save a verse from the chapter above, or write a personal note. Your saved items stay on this device.</p>
-<label for="note">PERSONAL NOTE</label><textarea id="note" class="note" placeholder="Write your reflection..."></textarea>
-<div class="actions"><button id="saveNote">Save note</button></div>
-<div id="saved"></div>
+ <h2>My bookmarks & notes</h2>
+ <p class="muted">Select a verse to bookmark it or attach a personal note. Saved items stay on this device.</p>
+ <p id="selectedRef" class="hint">No verse selected.</p>
+ <label for="note">PERSONAL NOTE</label>
+ <textarea id="note" class="note" placeholder="Write your reflection about the selected verse..."></textarea>
+ <div class="actions">
+  <button id="saveNote" type="button">Save note</button>
+  <button class="secondary" id="bookmarkSelected" type="button">Bookmark selected verse</button>
+ </div>
+ <div id="saved"></div>
 </section>
 </main>
-<footer> The Brinton Bible · Bible text provided by the World English Bible (WEB) through bible-api.com.</footer>
+
+<footer>The Brinton Bible · Scripture text: World English Bible (WEB), public domain. Bible passages load online; saved notes, bookmarks and highlights are stored on this device.</footer>
+
 <script>
-const books = [
+const books=[
 ["Genesis",50],["Exodus",40],["Leviticus",27],["Numbers",36],["Deuteronomy",34],["Joshua",24],["Judges",21],["Ruth",4],["1 Samuel",31],["2 Samuel",24],["1 Kings",22],["2 Kings",25],["1 Chronicles",29],["2 Chronicles",36],["Ezra",10],["Nehemiah",13],["Esther",10],["Job",42],["Psalms",150],["Proverbs",31],["Ecclesiastes",12],["Song of Solomon",8],["Isaiah",66],["Jeremiah",52],["Lamentations",5],["Ezekiel",48],["Daniel",12],["Hosea",14],["Joel",3],["Amos",9],["Obadiah",1],["Jonah",4],["Micah",7],["Nahum",3],["Habakkuk",3],["Zephaniah",3],["Haggai",2],["Zechariah",14],["Malachi",4],["Matthew",28],["Mark",16],["Luke",24],["John",21],["Acts",28],["Romans",16],["1 Corinthians",16],["2 Corinthians",13],["Galatians",6],["Ephesians",6],["Philippians",4],["Colossians",4],["1 Thessalonians",5],["2 Thessalonians",3],["1 Timothy",6],["2 Timothy",4],["Titus",3],["Philemon",1],["Hebrews",13],["James",5],["1 Peter",5],["2 Peter",3],["1 John",5],["2 John",1],["3 John",1],["Jude",1],["Revelation",22]
 ];
-const $=id=>document.getElementById(id), book=$("book"), chapter=$("chapter");
-books.forEach(([name])=>{let o=document.createElement("option");o.value=name;o.textContent=name;book.append(o)});
-function chapters(){chapter.innerHTML="";let count=books.find(x=>x[0]===book.value)[1];for(let i=1;i<=count;i++){let o=document.createElement("option");o.value=i;o.textContent=i;chapter.append(o)}}
-book.addEventListener("change",chapters);chapters();
-async function getBible(ref){let url="https://bible-api.com/"+encodeURIComponent(ref)+"?translation=web";let r=await fetch(url);if(!r.ok)throw Error("Verse not found. Check the reference and try again.");return r.json()}
-function show(data,target){target.innerHTML="";if(data.verses){data.verses.forEach(v=>{let d=document.createElement("div");d.className="verse";let b=document.createElement("b");b.textContent=v.verse;d.append(b,document.createTextNode(v.text.trim()));target.append(d)})}else{let d=document.createElement("p");d.textContent=data.text||"No text returned.";target.append(d)}}
-$("load").onclick=async()=>{ $("status").textContent="Loading chapter...";$("passage").innerHTML="";try{let d=await getBible(book.value+" "+chapter.value);show(d,$("passage"));$("status").textContent=d.reference+" · World English Bible";}catch(e){$("status").textContent=e.message+" Make sure you are connected to the internet."}};
-$("find").onclick=async()=>{let ref=$("reference").value.trim();if(!ref)return;$("searchResult").textContent="Searching...";try{let d=await getBible(ref);show(d,$("searchResult"))}catch(e){$("searchResult").textContent=e.message}};
-$("speak").onclick=()=>{let t=$("passage").innerText;if(!t){$("status").textContent="Load a chapter first.";return}if(!("speechSynthesis"in window)){ $("status").textContent="Audio reading is not supported by this browser.";return}speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))};
+
+const $=id=>document.getElementById(id);
+const book=$("book"),chapter=$("chapter");
+let selectedVerse=null;
+let currentVerses=[];
+let currentDaily=null;
+
+function readStore(key,fallback){
+ try{const value=JSON.parse(localStorage.getItem(key));return value??fallback}
+ catch{return fallback}
+}
+function writeStore(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function setStatus(message){$("status").textContent=message}
+
+books.forEach(([name])=>{
+ const option=document.createElement("option");
+ option.value=name;option.textContent=name;book.append(option);
+});
+function chapters(){
+ chapter.innerHTML="";
+ const count=books.find(item=>item[0]===book.value)[1];
+ for(let i=1;i<=count;i++){
+  const option=document.createElement("option");
+  option.value=i;option.textContent=i;chapter.append(option);
+ }
+}
+book.addEventListener("change",chapters);
+chapters();
+
+async function getBible(ref){
+ const url="https://bible-api.com/"+encodeURIComponent(ref)+"?translation=web";
+ const response=await fetch(url);
+ if(!response.ok)throw Error("Verse not found. Check the reference and try again.");
+ return response.json();
+}
+
+function verseReference(data,verse){
+ const name=verse.book_name||data.book_name||book.value;
+ const ch=verse.chapter||data.chapter||chapter.value;
+ return `${name} ${ch}:${verse.verse}`;
+}
+function getHighlights(){return readStore("brintonBibleHighlights",{})}
+function getSaved(){return readStore("brintonBibleSaved",{})}
+
+function selectVerse(ref,text,element){
+ selectedVerse={ref,text};
+ $("selectedRef").textContent="Selected: "+ref;
+ $("note").value=(getSaved()[ref]||{}).note||"";
+ document.querySelectorAll(".verse.selected").forEach(node=>node.classList.remove("selected"));
+ if(element)element.classList.add("selected");
+}
+
+function makeVerse(ref,text){
+ const row=document.createElement("div");
+ row.className="verse";
+ row.dataset.ref=ref;
+ const highlights=getHighlights();
+ if(highlights[ref])row.classList.add("highlight-"+highlights[ref]);
+
+ const number=document.createElement("b");
+ number.textContent=ref.split(":").pop();
+ const content=document.createElement("span");
+ content.className="verse-text";
+ content.textContent=text.trim();
+
+ const tools=document.createElement("div");
+ tools.className="verse-tools";
+ const bookmark=document.createElement("button");
+ bookmark.type="button";bookmark.className="secondary";bookmark.textContent="Save";
+ bookmark.title="Bookmark this verse";
+ bookmark.addEventListener("click",event=>{
+  event.stopPropagation();
+  saveVerse(ref,text.trim());
+ });
+ tools.append(bookmark);
+ row.append(number,content,tools);
+ row.addEventListener("click",()=>selectVerse(ref,text.trim(),row));
+ return row;
+}
+
+function show(data,target){
+ target.innerHTML="";
+ if(data.verses&&data.verses.length){
+  data.verses.forEach(v=>{
+   target.append(makeVerse(verseReference(data,v),v.text||""));
+  });
+ }else if(data.text){
+  const ref=data.reference||"Selected passage";
+  target.append(makeVerse(ref,data.text));
+ }else{
+  target.textContent="No text returned.";
+ }
+}
+
+async function loadChapter(){
+ setStatus("Loading chapter...");
+ $("passage").innerHTML="";
+ selectedVerse=null;
+ $("selectedRef").textContent="No verse selected.";
+ $("note").value="";
+ try{
+  const data=await getBible(book.value+" "+chapter.value);
+  currentVerses=data.verses||[];
+  show(data,$("passage"));
+  setStatus((data.reference||book.value+" "+chapter.value)+" · World English Bible");
+ }catch(error){
+  setStatus(error.message+" Make sure you are connected to the internet.");
+ }
+}
+$("load").addEventListener("click",loadChapter);
+book.addEventListener("change",loadChapter);
+chapter.addEventListener("change",loadChapter);
+
+document.querySelectorAll(".swatch").forEach(button=>{
+ button.addEventListener("click",()=>{
+  if(!selectedVerse){setStatus("Tap a verse first, then choose a highlighter colour.");return}
+  const highlights=getHighlights();
+  highlights[selectedVerse.ref]=button.dataset.color;
+  writeStore("brintonBibleHighlights",highlights);
+  document.querySelectorAll(".verse").forEach(row=>{
+   if(row.dataset.ref===selectedVerse.ref){
+    row.classList.remove("highlight-yellow","highlight-green","highlight-blue","highlight-pink");
+    row.classList.add("highlight-"+button.dataset.color);
+   }
+  });
+  setStatus("Highlight saved for "+selectedVerse.ref+".");
+ });
+});
+$("clearHighlight").addEventListener("click",()=>{
+ if(!selectedVerse){setStatus("Tap a verse first.");return}
+ const highlights=getHighlights();
+ delete highlights[selectedVerse.ref];
+ writeStore("brintonBibleHighlights",highlights);
+ document.querySelectorAll(".verse").forEach(row=>{
+  if(row.dataset.ref===selectedVerse.ref)
+   row.classList.remove("highlight-yellow","highlight-green","highlight-blue","highlight-pink");
+ });
+ setStatus("Highlight cleared for "+selectedVerse.ref+".");
+});
+
+$("find").addEventListener("click",async()=>{
+ const ref=$("reference").value.trim();
+ if(!ref)return;
+ $("searchResult").textContent="Searching...";
+ try{
+  const data=await getBible(ref);
+  show(data,$("searchResult"));
+ }catch(error){$("searchResult").textContent=error.message}
+});
+$("reference").addEventListener("keydown",event=>{
+ if(event.key==="Enter")$("find").click();
+});
+
+$("speak").addEventListener("click",()=>{
+ const text=$("passage").innerText;
+ if(!text){setStatus("Load a chapter first.");return}
+ if(!("speechSynthesis" in window)){setStatus("Audio reading is not supported by this browser.");return}
+ speechSynthesis.cancel();
+ speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+});
+$("stopSpeak").addEventListener("click",()=>{
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+});
+
 const dailyVerses=["John 3:16","Psalm 23:1","Proverbs 3:5","Philippians 4:6","Romans 8:28","Matthew 5:16","Joshua 1:9","Psalm 46:1"];
-async function daily(){let ref=dailyVerses[Math.floor(Math.random()*dailyVerses.length)];$("daily").textContent="Loading "+ref+"...";try{let d=await getBible(ref);$("daily").textContent=d.reference+": "+d.text.trim()}catch(e){$("daily").textContent="Connect to the internet to load today's verse."}}
-$("newDaily").onclick=daily;daily();
-function saved(){let items=JSON.parse(localStorage.getItem("brintonBibleNotes")||"[]");$("saved").innerHTML="";items.forEach((x,i)=>{let d=document.createElement("div");d.className="saved-item";let p=document.createElement("p");p.textContent=x;let b=document.createElement("button");b.className="secondary";b.textContent="Delete";b.onclick=()=>{items.splice(i,1);localStorage.setItem("brintonBibleNotes",JSON.stringify(items));saved()};d.append(p,b);$("saved").append(d)})}
-$("saveNote").onclick=()=>{let n=$("note").value.trim();if(!n)return;let a=JSON.parse(localStorage.getItem("brintonBibleNotes")||"[]");a.unshift(n);localStorage.setItem("brintonBibleNotes",JSON.stringify(a));$("note").value="";saved()};saved();
+async function daily(){
+ const ref=dailyVerses[Math.floor(Math.random()*dailyVerses.length)];
+ $("daily").textContent="Loading "+ref+"...";
+ try{
+  const data=await getBible(ref);
+  currentDaily={ref:data.reference||ref,text:(data.text||"").trim()};
+  $("daily").textContent=currentDaily.ref+": "+currentDaily.text;
+ }catch(error){
+  currentDaily=null;
+  $("daily").textContent="Connect to the internet to load today's verse.";
+ }
+}
+$("newDaily").addEventListener("click",daily);
+$("saveDaily").addEventListener("click",()=>{
+ if(!currentDaily){$("daily").textContent="Load the daily verse first.";return}
+ saveVerse(currentDaily.ref,currentDaily.text);
+});
+
+function saveVerse(ref,text){
+ const saved=getSaved();
+ saved[ref]={...(saved[ref]||{}),text};
+ writeStore("brintonBibleSaved",saved);
+ renderSaved();
+ setStatus("Bookmarked "+ref+".");
+}
+$("bookmarkSelected").addEventListener("click",()=>{
+ if(!selectedVerse){setStatus("Tap a verse first.");return}
+ saveVerse(selectedVerse.ref,selectedVerse.text);
+});
+$("saveNote").addEventListener("click",()=>{
+ if(!selectedVerse){setStatus("Tap a verse first to attach your note.");return}
+ const saved=getSaved();
+ saved[selectedVerse.ref]={...(saved[selectedVerse.ref]||{}),text:selectedVerse.text,note:$("note").value.trim()};
+ writeStore("brintonBibleSaved",saved);
+ renderSaved();
+ setStatus("Note saved for "+selectedVerse.ref+".");
+});
+
+function renderSaved(){
+ const target=$("saved");
+ target.innerHTML="";
+ const saved=getSaved();
+ const refs=Object.keys(saved);
+ if(!refs.length){target.innerHTML='<p class="empty">No bookmarks or notes saved yet.</p>';return}
+ refs.forEach(ref=>{
+  const item=document.createElement("div");
+  item.className="saved-item";
+  const title=document.createElement("div");
+  title.className="saved-ref";title.textContent=ref;
+  const verse=document.createElement("p");
+  verse.textContent=saved[ref].text||"";
+  item.append(title,verse);
+  if(saved[ref].note){
+   const note=document.createElement("p");
+   note.className="muted";note.textContent="Note: "+saved[ref].note;
+   item.append(note);
+  }
+  const open=document.createElement("button");
+  open.type="button";open.className="secondary";open.textContent="Open";
+  open.addEventListener("click",()=>openReference(ref));
+  const remove=document.createElement("button");
+  remove.type="button";remove.className="secondary";remove.textContent="Remove";
+  remove.addEventListener("click",()=>{
+   const latest=getSaved();delete latest[ref];writeStore("brintonBibleSaved",latest);renderSaved();
+  });
+  item.append(open,remove);
+  target.append(item);
+ });
+}
+
+async function openReference(ref){
+ const match=ref.match(/^(.*)\s+(\d+)(?::(\d+))?$/);
+ if(!match)return;
+ const name=books.find(item=>item[0].toLowerCase()===match[1].toLowerCase());
+ if<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174b36" id="themeColor">
+<title>The Brinton Bible 2.0</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f3f0e7;--paper:#fffdf8;--ink:#26362d;--green:#174b36;
+  --green2:#286b4b;--gold:#c69b43;--muted:#718077;--line:#e7e0d1;
+  --soft:#edf3ed;--shadow:0 8px 25px rgba(35,54,42,.08);
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101713;--paper:#19231d;--ink:#edf3ed;--green:#9bc9a8;
+  --green2:#b5dfbd;--gold:#e0bd70;--muted:#a2b1a6;--line:#304037;
+  --soft:#223128;--shadow:0 8px 25px rgba(0,0,0,.22);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Georgia,serif;transition:background .2s,color .2s}
+header{background:linear-gradient(125deg,#10251d,#1c6544 65%,#a47a32);color:#fff;padding:25px 16px 22px}
+.header-inner{max-width:960px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand-kicker{font:700 11px/1.4 Arial,sans-serif;letter-spacing:2.5px;text-transform:uppercase;color:#f0d99e}
+header h1{margin:5px 0 0;font-size:clamp(27px,6vw,40px);line-height:1.15}
+header p{margin:6px 0 0;color:#e5eee6}
+.theme-toggle{width:auto;min-width:112px;background:#fff;color:#174b36;border:1px solid #ffffff70;padding:10px 13px}
+main{max-width:960px;margin:22px auto;padding:0 14px 38px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+h2{font-size:22px;line-height:1.3;margin:0 0 12px;color:var(--green)}
+label{display:block;font:700 12px Arial,sans-serif;letter-spacing:.5px;color:var(--muted);margin:0 0 5px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+select,input,textarea,button{font:15px Arial,sans-serif;border-radius:10px;padding:11px 12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);width:100%}
+button{background:var(--green);color:#fff;border-color:var(--green);font-weight:700;cursor:pointer;transition:filter .15s,transform .15s}
+button:hover{filter:brightness(1.08)}
+button:active{transform:scale(.98)}
+button.secondary{background:var(--soft);color:var(--green);border:1px solid var(--line)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{width:auto;flex:1;min-width:120px}
+#status,.muted,.hint{color:var(--muted);font:13px/1.5 Arial,sans-serif}
+#status{margin:12px 0}
+.verse{display:flex;align-items:flex-start;gap:9px;padding:11px 9px;border-bottom:1px solid var(--line);border-radius:8px;cursor:pointer;transition:background .15s}
+.verse:last-child{border-bottom:0}
+.verse:hover{background:var(--soft)}
+.verse.selected{outline:2px solid var(--gold);outline-offset:-2px}
+.verse b{color:var(--gold);font:700 13px Arial,sans-serif;min-width:23px;padding-top:3px}
+.verse-text{flex:1}
+.verse-tools{display:flex;gap:5px}
+.verse-tools button{width:auto;padding:5px 8px;font-size:12px;min-width:0}
+.highlight-yellow{background:#f8e49a!important;color:#352b13!important}
+.highlight-green{background:#b9e2b9!important;color:#18351d!important}
+.highlight-blue{background:#b9d8f5!important;color:#142c45!important}
+.highlight-pink{background:#f1c1dc!important;color:#482039!important}
+.highlight-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.highlight-bar strong{font:700 12px Arial,sans-serif;color:var(--muted);margin-right:3px}
+.swatch{width:34px;height:34px;min-width:34px;padding:0;border:2px solid #ffffff80;border-radius:50%}
+.swatch[aria-label="Yellow highlighter"]{background:#f2d36b}
+.swatch[aria-label="Green highlighter"]{background:#8ecb91}
+.swatch[aria-label="Blue highlighter"]{background:#8bbce9}
+.swatch[aria-label="Pink highlighter"]{background:#e5a4c8}
+.clear-highlight{width:auto;padding:7px 10px;font-size:12px;margin-left:auto}
+.daily-box{background:linear-gradient(135deg,#f4ead0,#e4efdf);color:#26362d;border:1px solid #dfd1ad}
+[data-theme="dark"] .daily-box{background:linear-gradient(135deg,#283323,#20372a);color:#f0f4e9;border-color:#43533d}
+.daily-label{font:700 11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#9a742e}
+[data-theme="dark"] .daily-label{color:#e0bd70}
+#daily{font:19px/1.6 Georgia,serif;color:inherit}
+.note{min-height:90px;resize:vertical}
+.saved-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.saved-item:last-child{border-bottom:0}
+.saved-item p{margin:4px 0 8px}
+.saved-item button{width:auto;padding:6px 9px;font-size:12px;margin-right:5px}
+.saved-ref{font-weight:700;color:var(--green)}
+.result-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.result-item:last-child{border-bottom:0}
+.result-item button{width:auto;padding:6px 9px;font-size:12px;margin-top:7px}
+.empty{color:var(--muted);font:13px Arial,sans-serif;padding:8px 0}
+footer{text-align:center;color:var(--muted);font:12px/1.6 Arial,sans-serif;padding:20px 12px}
+@media(max-width:600px){
+ .header-inner{align-items:flex-start}
+ .theme-toggle{min-width:94px;padding:9px 8px;font-size:13px}
+ main{margin-top:12px;padding:0 10px 30px}
+ .card{padding:14px;border-radius:14px}
+ .controls{grid-template-columns:1fr}
+ .actions button{min-width:105px}
+ .verse{gap:6px;padding:10px 5px}
+ .verse-tools{flex-direction:column}
+ .clear-highlight{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="header-inner">
+  <div>
+   <div class="brand-kicker">Read · Reflect · Grow</div>
+   <h1>The Brinton Bible</h1>
+   <p>God's Word. A new way to read, learn and grow.</p>
+  </div>
+  <button class="theme-toggle" id="themeToggle" type="button">Dark mode</button>
+ </div>
+</header>
+
+<main>
+<section class="card">
+ <h2>Read the Bible</h2>
+ <div class="controls">
+  <div><label for="book">BOOK</label><select id="book"></select></div>
+  <div><label for="chapter">CHAPTER</label><select id="chapter"></select></div>
+ </div>
+ <div class="actions">
+  <button id="load" type="button">Read chapter</button>
+  <button class="secondary" id="speak" type="button">Read aloud</button>
+  <button class="secondary" id="stopSpeak" type="button">Stop audio</button>
+ </div>
+ <p id="status" role="status">Choose a book and chapter, then tap Read chapter. An internet connection is needed to load Bible text.</p>
+ <div class="highlight-bar" aria-label="Verse highlighter">
+  <strong>HIGHLIGHT SELECTED VERSE</strong>
+  <button class="swatch" type="button" aria-label="Yellow highlighter" title="Yellow" data-color="yellow"></button>
+  <button class="swatch" type="button" aria-label="Green highlighter" title="Green" data-color="green"></button>
+  <button class="swatch" type="button" aria-label="Blue highlighter" title="Blue" data-color="blue"></button>
+  <button class="swatch" type="button" aria-label="Pink highlighter" title="Pink" data-color="pink"></button>
+  <button class="secondary clear-highlight" id="clearHighlight" type="button">Clear highlight</button>
+ </div>
+ <p class="hint">Tap a verse to select it, then choose a highlighter colour. Your highlights are saved on this device.</p>
+ <div id="passage"></div>
+</section>
+
+<section class="card">
+ <h2>Find a verse</h2>
+ <p class="muted">Enter a Bible reference, for example John 3:16 or Psalm 23.</p>
+ <div class="controls">
+  <div style="grid-column:1/-1"><label for="reference">BIBLE REFERENCE</label><input id="reference" placeholder="John 3:16"></div>
+ </div>
+ <div class="actions"><button id="find" type="button">Find verse</button></div>
+ <div id="searchResult"></div>
+</section>
+
+<section class="card daily-box">
+ <div class="daily-label">A moment in scripture</div>
+ <h2 style="color:inherit">Verse of the day</h2>
+ <p id="daily">Loading today's verse...</p>
+ <div class="actions">
+  <button class="secondary" id="newDaily" type="button">Show another verse</button>
+  <button class="secondary" id="saveDaily" type="button">Save verse</button>
+ </div>
+</section>
+
+<section class="card">
+ <h2>My bookmarks & notes</h2>
+ <p class="muted">Select a verse to bookmark it or attach a personal note. Saved items stay on this device.</p>
+ <p id="selectedRef" class="hint">No verse selected.</p>
+ <label for="note">PERSONAL NOTE</label>
+ <textarea id="note" class="note" placeholder="Write your reflection about the selected verse..."></textarea>
+ <div class="actions">
+  <button id="saveNote" type="button">Save note</button>
+  <button class="secondary" id="bookmarkSelected" type="button">Bookmark selected verse</button>
+ </div>
+ <div id="saved"></div>
+</section>
+</main>
+
+<footer>The Brinton Bible · Scripture text: World English Bible (WEB), public domain. Bible passages load online; saved notes, bookmarks and highlights are stored on this device.</footer>
+
+<script>
+const books=[
+["Genesis",50],["Exodus",40],["Leviticus",27],["Numbers",36],["Deuteronomy",34],["Joshua",24],["Judges",21],["Ruth",4],["1 Samuel",31],["2 Samuel",24],["1 Kings",22],["2 Kings",25],["1 Chronicles",29],["2 Chronicles",36],["Ezra",10],["Nehemiah",13],["Esther",10],["Job",42],["Psalms",150],["Proverbs",31],["Ecclesiastes",12],["Song of Solomon",8],["Isaiah",66],["Jeremiah",52],["Lamentations",5],["Ezekiel",48],["Daniel",12],["Hosea",14],["Joel",3],["Amos",9],["Obadiah",1],["Jonah",4],["Micah",7],["Nahum",3],["Habakkuk",3],["Zephaniah",3],["Haggai",2],["Zechariah",14],["Malachi",4],["Matthew",28],["Mark",16],["Luke",24],["John",21],["Acts",28],["Romans",16],["1 Corinthians",16],["2 Corinthians",13],["Galatians",6],["Ephesians",6],["Philippians",4],["Colossians",4],["1 Thessalonians",5],["2 Thessalonians",3],["1 Timothy",6],["2 Timothy",4],["Titus",3],["Philemon",1],["Hebrews",13],["James",5],["1 Peter",5],["2 Peter",3],["1 John",5],["2 John",1],["3 John",1],["Jude",1],["Revelation",22]
+];
+
+const $=id=>document.getElementById(id);
+const book=$("book"),chapter=$("chapter");
+let selectedVerse=null;
+let currentVerses=[];
+let currentDaily=null;
+
+function readStore(key,fallback){
+ try{const value=JSON.parse(localStorage.getItem(key));return value??fallback}
+ catch{return fallback}
+}
+function writeStore(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function setStatus(message){$("status").textContent=message}
+
+books.forEach(([name])=>{
+ const option=document.createElement("option");
+ option.value=name;option.textContent=name;book.append(option);
+});
+function chapters(){
+ chapter.innerHTML="";
+ const count=books.find(item=>item[0]===book.value)[1];
+ for(let i=1;i<=count;i++){
+  const option=document.createElement("option");
+  option.value=i;option.textContent=i;chapter.append(option);
+ }
+}
+book.addEventListener("change",chapters);
+chapters();
+
+async function getBible(ref){
+ const url="https://bible-api.com/"+encodeURIComponent(ref)+"?translation=web";
+ const response=await fetch(url);
+ if(!response.ok)throw Error("Verse not found. Check the reference and try again.");
+ return response.json();
+}
+
+function verseReference(data,verse){
+ const name=verse.book_name||data.book_name||book.value;
+ const ch=verse.chapter||data.chapter||chapter.value;
+ return `${name} ${ch}:${verse.verse}`;
+}
+function getHighlights(){return readStore("brintonBibleHighlights",{})}
+function getSaved(){return readStore("brintonBibleSaved",{})}
+
+function selectVerse(ref,text,element){
+ selectedVerse={ref,text};
+ $("selectedRef").textContent="Selected: "+ref;
+ $("note").value=(getSaved()[ref]||{}).note||"";
+ document.querySelectorAll(".verse.selected").forEach(node=>node.classList.remove("selected"));
+ if(element)element.classList.add("selected");
+}
+
+function makeVerse(ref,text){
+ const row=document.createElement("div");
+ row.className="verse";
+ row.dataset.ref=ref;
+ const highlights=getHighlights();
+ if(highlights[ref])row.classList.add("highlight-"+highlights[ref]);
+
+ const number=document.createElement("b");
+ number.textContent=ref.split(":").pop();
+ const content=document.createElement("span");
+ content.className="verse-text";
+ content.textContent=text.trim();
+
+ const tools=document.createElement("div");
+ tools.className="verse-tools";
+ const bookmark=document.createElement("button");
+ bookmark.type="button";bookmark.className="secondary";bookmark.textContent="Save";
+ bookmark.title="Bookmark this verse";
+ bookmark.addEventListener("click",event=>{
+  event.stopPropagation();
+  saveVerse(ref,text.trim());
+ });
+ tools.append(bookmark);
+ row.append(number,content,tools);
+ row.addEventListener("click",()=>selectVerse(ref,text.trim(),row));
+ return row;
+}
+
+function show(data,target){
+ target.innerHTML="";
+ if(data.verses&&data.verses.length){
+  data.verses.forEach(v=>{
+   target.append(makeVerse(verseReference(data,v),v.text||""));
+  });
+ }else if(data.text){
+  const ref=data.reference||"Selected passage";
+  target.append(makeVerse(ref,data.text));
+ }else{
+  target.textContent="No text returned.";
+ }
+}
+
+async function loadChapter(){
+ setStatus("Loading chapter...");
+ $("passage").innerHTML="";
+ selectedVerse=null;
+ $("selectedRef").textContent="No verse selected.";
+ $("note").value="";
+ try{
+  const data=await getBible(book.value+" "+chapter.value);
+  currentVerses=data.verses||[];
+  show(data,$("passage"));
+  setStatus((data.reference||book.value+" "+chapter.value)+" · World English Bible");
+ }catch(error){
+  setStatus(error.message+" Make sure you are connected to the internet.");
+ }
+}
+$("load").addEventListener("click",loadChapter);
+book.addEventListener("change",loadChapter);
+chapter.addEventListener("change",loadChapter);
+
+document.querySelectorAll(".swatch").forEach(button=>{
+ button.addEventListener("click",()=>{
+  if(!selectedVerse){setStatus("Tap a verse first, then choose a highlighter colour.");return}
+  const highlights=getHighlights();
+  highlights[selectedVerse.ref]=button.dataset.color;
+  writeStore("brintonBibleHighlights",highlights);
+  document.querySelectorAll(".verse").forEach(row=>{
+   if(row.dataset.ref===selectedVerse.ref){
+    row.classList.remove("highlight-yellow","highlight-green","highlight-blue","highlight-pink");
+    row.classList.add("highlight-"+button.dataset.color);
+   }
+  });
+  setStatus("Highlight saved for "+selectedVerse.ref+".");
+ });
+});
+$("clearHighlight").addEventListener("click",()=>{
+ if(!selectedVerse){setStatus("Tap a verse first.");return}
+ const highlights=getHighlights();
+ delete highlights[selectedVerse.ref];
+ writeStore("brintonBibleHighlights",highlights);
+ document.querySelectorAll(".verse").forEach(row=>{
+  if(row.dataset.ref===selectedVerse.ref)
+   row.classList.remove("highlight-yellow","highlight-green","highlight-blue","highlight-pink");
+ });
+ setStatus("Highlight cleared for "+selectedVerse.ref+".");
+});
+
+$("find").addEventListener("click",async()=>{
+ const ref=$("reference").value.trim();
+ if(!ref)return;
+ $("searchResult").textContent="Searching...";
+ try{
+  const data=await getBible(ref);
+  show(data,$("searchResult"));
+ }catch(error){$("searchResult").textContent=error.message}
+});
+$("reference").addEventListener("keydown",event=>{
+ if(event.key==="Enter")$("find").click();
+});
+
+$("speak").addEventListener("click",()=>{
+ const text=$("passage").innerText;
+ if(!text){setStatus("Load a chapter first.");return}
+ if(!("speechSynthesis" in window)){setStatus("Audio reading is not supported by this browser.");return}
+ speechSynthesis.cancel();
+ speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+});
+$("stopSpeak").addEventListener("click",()=>{
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+});
+
+const dailyVerses=["John 3:16","Psalm 23:1","Proverbs 3:5","Philippians 4:6","Romans 8:28","Matthew 5:16","Joshua 1:9","Psalm 46:1"];
+async function daily(){
+ const ref=dailyVerses[Math.floor(Math.random()*dailyVerses.length)];
+ $("daily").textContent="Loading "+ref+"...";
+ try{
+  const data=await getBible(ref);
+  currentDaily={ref:data.reference||ref,text:(data.text||"").trim()};
+  $("daily").textContent=currentDaily.ref+": "+currentDaily.text;
+ }catch(error){
+  currentDaily=null;
+  $("daily").textContent="Connect to the internet to load today's verse.";
+ }
+}
+$("newDaily").addEventListener("click",daily);
+$("saveDaily").addEventListener("click",()=>{
+ if(!currentDaily){$("daily").textContent="Load the daily verse first.";return}
+ saveVerse(currentDaily.ref,currentDaily.text);
+});
+
+function saveVerse(ref,text){
+ const saved=getSaved();
+ saved[ref]={...(saved[ref]||{}),text};
+ writeStore("brintonBibleSaved",saved);
+ renderSaved();
+ setStatus("Bookmarked "+ref+".");
+}
+$("bookmarkSelected").addEventListener("click",()=>{
+ if(!selectedVerse){setStatus("Tap a verse first.");return}
+ saveVerse(selectedVerse.ref,selectedVerse.text);
+});
+$("saveNote").addEventListener("click",()=>{
+ if(!selectedVerse){setStatus("Tap a verse first to attach your note.");return}
+ const saved=getSaved();
+ saved[selectedVerse.ref]={...(saved[selectedVerse.ref]||{}),text:selectedVerse.text,note:$("note").value.trim()};
+ writeStore("brintonBibleSaved",saved);
+ renderSaved();
+ setStatus("Note saved for "+selectedVerse.ref+".");
+});
+
+function renderSaved(){
+ const target=$("saved");
+ target.innerHTML="";
+ const saved=getSaved();
+ const refs=Object.keys(saved);
+ if(!refs.length){target.innerHTML='<p class="empty">No bookmarks or notes saved yet.</p>';return}
+ refs.forEach(ref=>{
+  const item=document.createElement("div");
+  item.className="saved-item";
+  const title=document.createElement("div");
+  title.className="saved-ref";title.textContent=ref;
+  const verse=document.createElement("p");
+  verse.textContent=saved[ref].text||"";
+  item.append(title,verse);
+  if(saved[ref].note){
+   const note=document.createElement("p");
+   note.className="muted";note.textContent="Note: "+saved[ref].note;
+   item.append(note);
+  }
+  const open=document.createElement("button");
+  open.type="button";open.className="secondary";open.textContent="Open";
+  open.addEventListener("click",()=>openReference(ref));
+  const remove=document.createElement("button");
+  remove.type="button";remove.className="secondary";remove.textContent="Remove";
+  remove.addEventListener("click",()=>{
+   const latest=getSaved();delete latest[ref];writeStore("brintonBibleSaved",latest);renderSaved();
+  });
+  item.append(open,remove);
+  target.append(item);
+ });
+}
+
+async function openReference(ref){
+ const match=ref.match(/^(.*)\s+(\d+)(?::(\d+))?$/);
+ if(!match)return;
+ const name=books.find(item=>item[0].toLowerCase()===match[1].toLowerCase());
+ if(!name)return;
+ book.value=name[0];chapters();chapter.value=match[2];
+ await loadChapter();
+ if(match[3]){
+  const row=[...document.querySelectorAll("#passage .verse")].find(node=>node.dataset.ref===ref);
+  if(row){
+   const text=row.querySelector(".verse-text").textContent;
+   selectVerse(ref,text,row);
+   row.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+ }
+}
+
+const themeToggle=$("themeToggle");
+function setTheme(theme){
+ document.documentElement.dataset.theme=theme;
+ localStorage.setItem("brintonBibleTheme",theme);
+ themeToggle.textContent=theme==="dark"?"Light mode":"Dark mode";
+ $("themeColor").content=theme==="dark"?"#101713":"#174b36";
+}
+const savedTheme=localStorage.getItem("brintonBibleTheme");
+setTheme(savedTheme==="dark"?"dark":"light");
+themeToggle.addEventListener("click",()=>{
+ setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+});
+
+renderSaved();
+daily();
+loadChapter();
 </script>
-</body></html>
+</body>
+</html>(!name)return;
+ book.value=name[0];chapters();chapter.value=match[2];
+ await loadChapter();
+ if(match[3]){
+  const row=[...document.querySelectorAll("#passage .verse")].find(node=>node.dataset.ref===ref);
+  if(row){
+   const text=row.querySelector(".verse-text").textContent;
+   selectVerse(ref,text,row);
+   row.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+ }
+}
+
+const themeToggle=$("themeToggle");
+function setTheme(theme){
+ document.documentElement.dataset.theme=theme;
+ localStorage.setItem("brintonBibleTheme",theme);
+ themeToggle.textContent=theme==="dark"?"Light mode":"Dark mode";
+ $("themeColor").content=theme==="dark"?"#101713":"#174b36";
+}
+const savedTheme=localStorage.getItem("brintonBibleTheme");
+setTheme(savedTheme==="dark"?"dark":"light");
+themeToggle.addEventListener("click",()=>{
+ setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+});
+
+renderSaved();
+daily();
+loadChapter();
+</script>
+</body>
+</html>
