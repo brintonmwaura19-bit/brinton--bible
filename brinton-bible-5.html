@@ -1,0 +1,3054 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1711">
+<meta name="description" content="The Brinton Bible — dark reading, voice narration, highlights and journal.">
+<title>The Brinton Bible 5.0</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #080f0b;
+  --surface: #101d15;
+  --surface-2: #17271d;
+  --surface-3: #203429;
+  --ink: #edf5ee;
+  --muted: #a0b3a5;
+  --green: #70c08e;
+  --green-strong: #26764b;
+  --gold: #e6c36d;
+  --line: #2a4031;
+  --reader-size: 21px;
+  --reader-font: Georgia, serif;
+  --radius: 15px;
+  --shadow: 0 12px 32px rgba(0,0,0,.35);
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding-bottom: 100px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+button, input, select, textarea { font: inherit; }
+button, select, input, textarea {
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  min-height: 44px;
+  padding: 10px 12px;
+}
+button { cursor: pointer; font-weight: 650; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, a:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+input, textarea { width: 100%; }
+textarea { resize: vertical; }
+select { min-width: 0; }
+a { color: var(--green); }
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(11, 31, 20, .97);
+  border-bottom: 1px solid var(--line);
+  padding: calc(13px + env(safe-area-inset-top)) 15px 13px;
+  backdrop-filter: blur(14px);
+}
+.wrap { width: min(760px, 100%); margin: 0 auto; }
+.head-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.brand { min-width:0; }
+.brand h1 { margin:0; font:700 25px/1.15 Georgia,serif; letter-spacing:.1px; }
+.brand small { display:block; margin-top:4px; color:var(--gold); }
+main { padding: 12px 14px 20px; }
+h2 { margin: 18px 0 10px; color:var(--green); font:700 22px/1.25 Georgia,serif; }
+h3 { margin: 8px 0; color:var(--ink); font-size:17px; }
+p { overflow-wrap:anywhere; }
+.row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:10px 0; }
+.row > * { flex:1 1 90px; }
+.row .fixed { flex:0 0 auto; }
+.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.card, .panel {
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:14px;
+  margin:12px 0;
+  box-shadow:var(--shadow);
+}
+.subtle { color:var(--muted); font-size:13px; }
+.primary { background:var(--green-strong); border-color:#38875a; color:#fff; }
+.gold-button { background:#59491d; border-color:#92732d; color:#fff0bc; }
+.danger { background:#49232a; border-color:#773b45; color:#ffe0e4; }
+.pill { border-radius:999px; }
+.toolbar { display:flex; flex-wrap:wrap; gap:7px; margin:10px 0; }
+.toolbar button { flex:1 1 auto; }
+.verse {
+  margin:0;
+  padding:9px 9px;
+  border-radius:9px;
+  font:var(--reader-size)/1.78 var(--reader-font);
+  cursor:pointer;
+  overflow-wrap:anywhere;
+  transition:background .15s ease, outline .15s ease;
+}
+.verse sup {
+  margin-right:7px;
+  color:var(--gold);
+  font:700 12px/1 system-ui,sans-serif;
+  vertical-align:super;
+}
+.verse:focus-visible { outline:2px solid var(--gold); }
+.verse.selected { outline:2px solid var(--gold); }
+.verse.reading {
+  outline:2px solid var(--green);
+  background:#173b28;
+  box-shadow:0 0 0 4px rgba(112,192,142,.12);
+}
+.highlight-yellow { background:#705b20; color:#fff0b7; }
+.highlight-green { background:#205b38; color:#dcf7e4; }
+.highlight-blue { background:#204b70; color:#e0efff; }
+.highlight-pink { background:#713652; color:#ffe5f0; }
+.highlight-yellow sup,.highlight-green sup,.highlight-blue sup,.highlight-pink sup { color:inherit; }
+#passage { margin-top:10px; }
+#sheet {
+  position:fixed;
+  z-index:8;
+  left:10px;
+  right:10px;
+  bottom:calc(72px + env(safe-area-inset-bottom));
+  width:min(740px,calc(100% - 20px));
+  margin:auto;
+  max-height:72vh;
+  overflow:auto;
+  box-shadow:0 -10px 35px rgba(0,0,0,.65);
+}
+.highlight-choice { min-width:0; padding:9px 6px; }
+.highlight-choice.yellow { background:#705b20; }
+.highlight-choice.green { background:#205b38; }
+.highlight-choice.blue { background:#204b70; }
+.highlight-choice.pink { background:#713652; }
+.voice-box {
+  border:1px solid #315440;
+  border-radius:14px;
+  padding:12px;
+  background:linear-gradient(135deg,#11251a,#0c1710);
+}
+.voice-status { color:var(--green); font-weight:700; min-height:24px; }
+.voice-progress { width:100%; accent-color:var(--green); }
+.voice-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+.voice-actions button { padding:9px 4px; }
+.font-preview { font-size:18px; padding:9px; border-radius:9px; background:var(--surface-2); }
+.journal-entry { border:1px solid var(--line); border-radius:12px; padding:12px; margin:10px 0; background:var(--surface-2); }
+.journal-entry time { display:block; color:var(--muted); font-size:12px; }
+.journal-entry p { white-space:pre-wrap; }
+.empty { color:var(--muted); text-align:center; padding:24px 12px; }
+nav {
+  position:fixed;
+  z-index:7;
+  left:0; right:0; bottom:0;
+  display:flex;
+  gap:7px;
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(12,25,17,.98);
+  border-top:1px solid var(--line);
+}
+nav button { flex:1; min-width:0; padding:9px 4px; border:0; background:var(--surface-2); font-size:13px; }
+nav button[aria-current="page"] { background:var(--green-strong); color:white; }
+[hidden] { display:none !important; }
+.status { min-height:22px; color:var(--muted); font-size:13px; }
+hr { border:0; border-top:1px solid var(--line); margin:14px 0; }
+@media (min-width:620px) {
+  main { padding-top:20px; }
+  .grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #sheet { bottom:80px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; }
+}
+
+/* ============================================================
+   VERSION 5.0 — STUDY TOOLS DESIGN SYSTEM
+   ============================================================ */
+.tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tool-card{background:var(--surface-2);border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}
+.tool-card h3{margin-top:0;color:var(--gold)}
+.tool-card p{margin-bottom:0;color:var(--muted);font-size:13px}
+.tool-list{display:grid;gap:9px;margin-top:12px}
+.tool-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-wrap:anywhere}
+.tool-item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tool-item small{display:block;color:var(--muted);margin-top:4px}
+.tool-item p{white-space:pre-wrap;margin:8px 0 0}
+.tool-item button{min-height:36px;padding:6px 10px;font-size:13px}
+.tool-form{display:grid;gap:9px}
+.tool-form label{display:block;color:var(--muted);font-size:13px;margin-bottom:4px}
+.tool-form input,.tool-form textarea,.tool-form select{width:100%}
+.tool-form textarea{min-height:82px}
+.tool-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.tool-actions button{flex:1 1 100px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat-box{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat-number{display:block;font:700 24px Georgia,serif;color:var(--gold)}
+.stat-label{font-size:11px;color:var(--muted)}
+.progress-track{height:9px;background:#26382d;border-radius:999px;overflow:hidden;margin:8px 0}
+.progress-fill{height:100%;width:0;background:var(--green);border-radius:999px;transition:width .2s ease}
+.tool-empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.tool-tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 8px;color:var(--gold);font-size:11px}
+#focus-overlay{position:fixed;inset:0;z-index:20;background:rgba(3,9,5,.97);display:grid;place-items:center;padding:22px;text-align:center}
+#focus-overlay[hidden]{display:none}
+.focus-inner{width:min(620px,100%)}
+.focus-clock{font:700 clamp(48px,12vw,84px) Georgia,serif;color:var(--gold);margin:18px 0}
+.focus-quote{font:clamp(20px,4vw,28px)/1.6 Georgia,serif;color:var(--ink)}
+.tool-hint{color:var(--muted);font-size:12px}
+@media(max-width:430px){.tools-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.stat-number{font-size:20px}}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap head-row">
+    <div class="brand">
+      <h1>The Brinton Bible</h1>
+      <small id="streak">Your reading space</small>
+    </div>
+    <button id="open-settings" class="pill fixed" type="button" aria-label="Open settings">Settings</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="read-view">
+    <div class="row">
+      <select id="book" aria-label="Bible book"></select>
+      <select id="chapter" aria-label="Chapter"></select>
+      <select id="version" aria-label="Bible translation">
+        <option value="web">WEB</option>
+        <option value="kjv">KJV</option>
+      </select>
+    </div>
+    <div class="voice-box">
+      <div class="head-row">
+        <strong>Voice Bible</strong>
+        <span class="subtle" id="voice-support">Checking voice support…</span>
+      </div>
+      <p class="subtle">Listen to the chapter, pause, resume, or change the reading speed and voice.</p>
+      <div class="voice-actions">
+        <button id="voice-play" class="primary" type="button">Play</button>
+        <button id="voice-pause" type="button">Pause</button>
+        <button id="voice-resume" type="button">Resume</button>
+        <button id="voice-stop" class="danger" type="button">Stop</button>
+      </div>
+      <div class="row">
+        <button id="voice-command" type="button">Microphone command</button>
+        <span class="subtle">Try: play, pause, resume, stop, next chapter</span>
+      </div>
+      <div class="row">
+        <label class="subtle" for="voice-select">Voice</label>
+        <select id="voice-select" aria-label="Narrator voice"></select>
+      </div>
+      <div class="row">
+        <label class="subtle" for="voice-rate">Speed <span id="rate-value">1.0×</span></label>
+        <input id="voice-rate" type="range" min="0.65" max="1.5" step="0.05" value="1">
+      </div>
+      <div class="row">
+        <label class="subtle" for="voice-pitch">Pitch <span id="pitch-value">1.0</span></label>
+        <input id="voice-pitch" type="range" min="0.7" max="1.3" step="0.05" value="1">
+      </div>
+      <progress id="voice-progress" class="voice-progress" max="100" value="0"></progress>
+      <div id="voice-status" class="voice-status" role="status" aria-live="polite">Voice ready.</div>
+    </div>
+
+    <div class="toolbar">
+      <button id="font-minus" type="button">A−</button>
+      <button id="font-plus" type="button">A+</button>
+      <button id="previous" type="button">Previous chapter</button>
+      <button id="next" class="primary" type="button">Next chapter</button>
+    </div>
+    <p id="read-status" class="status" role="status">Loading Bible…</p>
+    <div id="passage" aria-live="polite"></div>
+  </section>
+
+  <section id="today-view" hidden>
+    <h2>Verse of the day</h2>
+    <div class="panel" id="daily-verse"></div>
+    <h2>Find a passage</h2>
+    <div class="row">
+      <input id="reference-input" placeholder="Example: John 3:16 or Psalm 23" aria-label="Bible passage reference">
+      <button id="find-reference" class="primary fixed" type="button">Find</button>
+    </div>
+    <div id="search-result"></div>
+  </section>
+
+  <section id="journal-view" hidden>
+    <h2>My journal</h2>
+    <p class="subtle">Write reflections, prayers, questions, and thoughts from your reading.</p>
+    <div class="panel">
+      <label for="journal-title">Title</label>
+      <input id="journal-title" maxlength="100" placeholder="A thought from today's reading">
+      <label for="journal-reference">Bible reference (optional)</label>
+      <input id="journal-reference" maxlength="100" placeholder="Example: John 1:1–5">
+      <label for="journal-body">Your journal entry</label>
+      <textarea id="journal-body" rows="6" maxlength="12000" placeholder="Write your reflection here…"></textarea>
+      <div class="row">
+        <button id="journal-save" class="primary" type="button">Save journal entry</button>
+        <button id="journal-clear" type="button">Clear editor</button>
+      </div>
+      <p id="journal-status" class="status" role="status"></p>
+    </div>
+    <h3>Previous entries</h3>
+    <input id="journal-filter" placeholder="Search journal entries" aria-label="Search journal">
+    <div id="journal-list"></div>
+  </section>
+
+  <section id="saved-view" hidden>
+    <h2>My bookmarks and notes</h2>
+    <input id="saved-filter" placeholder="Search saved verses and notes" aria-label="Search saved verses">
+    <div id="saved-list"></div>
+    <hr>
+    <h2>Backup</h2>
+    <div class="row">
+      <button id="backup-export" type="button">Download backup</button>
+      <button id="backup-import" type="button">Restore backup</button>
+    </div>
+    <input id="backup-file" type="file" accept=".json,application/json" hidden>
+    <p class="subtle">Your journal, notes, bookmarks, and highlights are stored in this browser on this device.</p>
+  </section>
+
+  <section id="settings-view" hidden>
+    <h2>Reading settings</h2>
+    <div class="panel">
+      <h3>Reader font</h3>
+      <select id="font-family" aria-label="Reader font">
+        <option value="Georgia, serif">Georgia</option>
+        <option value="Arial, sans-serif">Arial</option>
+        <option value="Verdana, sans-serif">Verdana</option>
+        <option value="Trebuchet MS, sans-serif">Trebuchet MS</option>
+        <option value="Times New Roman, serif">Times New Roman</option>
+        <option value="system-ui, sans-serif">System</option>
+      </select>
+      <p class="font-preview" id="font-preview">In the beginning was the Word.</p>
+      <p class="subtle">The font changes the Bible reading text only.</p>
+    </div>
+    <div class="panel">
+      <h3>Voice reading</h3>
+      <p class="subtle">Voice narration uses the speech voices provided by your browser and device. Some devices need an internet connection to download certain voices.</p>
+      <button id="voice-test" class="primary" type="button">Test selected voice</button>
+    </div>
+    <div class="panel">
+      <h3>Device storage</h3>
+      <p class="subtle">Use Download backup regularly so your notes and journal can be restored on another browser or device.</p>
+      <button id="clear-cache" type="button">Clear downloaded Bible cache</button>
+    </div>
+    <button id="settings-back" type="button">Back to reading</button>
+  </section>
+
+  <section id="tools-view" hidden>
+    <h2>Study centre</h2>
+    <p class="subtle">Build steady reading habits, collect meaningful passages, and keep prayer intentions in one place.</p>
+    <div class="stat-grid" aria-live="polite">
+      <div class="stat-box"><span class="stat-number" id="v5-days">0</span><span class="stat-label">Reading days</span></div>
+      <div class="stat-box"><span class="stat-number" id="v5-prayers">0</span><span class="stat-label">Prayer notes</span></div>
+      <div class="stat-box"><span class="stat-number" id="v5-collections">0</span><span class="stat-label">Collections</span></div>
+    </div>
+    <div class="panel">
+      <h3>Reading goal</h3>
+      <p class="subtle">Choose a daily chapter goal and track your progress on this device.</p>
+      <div class="row"><label for="v5-goal">Chapters per day</label><input id="v5-goal" type="number" min="1" max="20" value="1"></div>
+      <div class="progress-track"><div class="progress-fill" id="v5-goal-fill"></div></div>
+      <p class="status" id="v5-goal-status">Your progress will appear here.</p>
+      <button id="v5-mark-reading" class="primary" type="button">Mark a chapter read today</button>
+    </div>
+    <div class="panel">
+      <h3>Prayer list</h3>
+      <p class="subtle">Record prayer intentions and mark them answered when you wish.</p>
+      <div class="tool-form">
+        <label for="v5-prayer-title">Prayer title</label><input id="v5-prayer-title" maxlength="100" placeholder="A person or intention">
+        <label for="v5-prayer-body">Details (optional)</label><textarea id="v5-prayer-body" maxlength="3000" placeholder="Write your prayer intention…"></textarea>
+      </div>
+      <div class="tool-actions"><button id="v5-prayer-add" class="primary" type="button">Add prayer</button></div>
+      <div id="v5-prayer-list" class="tool-list"></div>
+    </div>
+    <div class="panel">
+      <h3>Verse collections</h3>
+      <p class="subtle">Group verses by topic, theme, or study. Add a reference and a short reason for saving it.</p>
+      <div class="tool-form">
+        <label for="v5-collection-name">Collection name</label><input id="v5-collection-name" maxlength="80" placeholder="Hope, wisdom, faith…">
+        <label for="v5-collection-ref">Bible reference</label><input id="v5-collection-ref" maxlength="100" placeholder="Romans 8:28">
+        <label for="v5-collection-note">Why this verse matters (optional)</label><textarea id="v5-collection-note" maxlength="1200" placeholder="A short study note…"></textarea>
+      </div>
+      <div class="tool-actions"><button id="v5-collection-add" class="primary" type="button">Save to collection</button></div>
+      <div id="v5-collection-list" class="tool-list"></div>
+    </div>
+    <div class="panel">
+      <h3>Quick study prompts</h3>
+      <p class="subtle">Use these questions while reading a passage.</p>
+      <div class="tool-list" id="v5-prompts"></div>
+    </div>
+    <div class="panel">
+      <h3>Focus reading</h3>
+      <p class="subtle">Start a quiet reading session. The timer runs in this page and does not lock your device.</p>
+      <div class="row"><label for="v5-focus-minutes">Minutes</label><select id="v5-focus-minutes"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="25">25 minutes</option></select></div>
+      <button id="v5-focus-start" class="primary" type="button">Start focus session</button>
+    </div>
+    <p class="tool-hint">Study Centre data is saved locally in this browser. Include a regular app backup when moving to another device.</p>
+  </section>
+
+</main>
+
+<div id="verse-sheet" class="panel" hidden>
+  <div class="head-row">
+    <strong id="selected-reference"></strong>
+    <button id="sheet-close" class="fixed" type="button">Close</button>
+  </div>
+  <p id="selected-text" class="subtle"></p>
+  <h3>Highlight</h3>
+  <div class="row">
+    <button class="highlight-choice yellow" data-highlight="yellow" type="button">Yellow</button>
+    <button class="highlight-choice green" data-highlight="green" type="button">Green</button>
+    <button class="highlight-choice blue" data-highlight="blue" type="button">Blue</button>
+    <button class="highlight-choice pink" data-highlight="pink" type="button">Pink</button>
+    <button data-highlight="" type="button">Clear</button>
+  </div>
+  <label for="verse-note">Personal note</label>
+  <textarea id="verse-note" rows="3" placeholder="Write a note about this verse…"></textarea>
+  <div class="row">
+    <button id="save-verse" class="primary" type="button">Save note</button>
+    <button id="share-verse" type="button">Share verse</button>
+  </div>
+</div>
+
+
+<div id="focus-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="v5-focus-title">
+  <div class="focus-inner">
+    <h2 id="v5-focus-title">Quiet reading time</h2>
+    <p class="focus-quote">“Be still, and know that I am God.”</p>
+    <p class="subtle">Psalm 46:10 · WEB</p>
+    <div class="focus-clock" id="v5-focus-clock">10:00</div>
+    <p class="subtle" id="v5-focus-status">Take your time with the passage.</p>
+    <button id="v5-focus-stop" class="danger" type="button">End session</button>
+  </div>
+</div>
+
+<nav aria-label="Main navigation">
+  <button data-page="read-view" aria-current="page" type="button">Read</button>
+  <button data-page="today-view" type="button">Today</button>
+  <button data-page="journal-view" type="button">Journal</button>
+  <button data-page="saved-view" type="button">Saved</button>
+  <button data-page="tools-view" type="button">Study</button>
+</nav>
+
+<script>
+"use strict";
+
+/* ============================================================
+   BRINTON BIBLE 5.0
+   Dark-only Bible reader with narration, notes, journal,
+   highlights, search, bookmarks, fonts, and local backup.
+   ============================================================ */
+
+const BOOKS = [
+  "Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua",
+  "Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings",
+  "1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job",
+  "Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah",
+  "Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel",
+  "Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk",
+  "Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark",
+  "Luke","John","Acts","Romans","1 Corinthians","2 Corinthians",
+  "Galatians","Ephesians","Philippians","Colossians",
+  "1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy",
+  "Titus","Philemon","Hebrews","James","1 Peter","2 Peter",
+  "1 John","2 John","3 John","Jude","Revelation"
+];
+
+const CHAPTER_COUNTS = [
+  50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,
+  150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,
+  4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,
+  5,5,3,5,1,1,1,22
+];
+
+const STORAGE = {
+  highlights: "brintonBible4Highlights",
+  saved: "brintonBible4Saved",
+  journal: "brintonBible4Journal",
+  last: "brintonBible4Last",
+  size: "brintonBible4Size",
+  font: "brintonBible4Font",
+  voice: "brintonBible4Voice",
+  rate: "brintonBible4Rate",
+  pitch: "brintonBible4Pitch",
+  streak: "brintonBible4Streak"
+};
+
+const DAILY_REFERENCES = [
+  "John 3:16","Psalms 23:1","Proverbs 3:5","Philippians 4:6",
+  "Romans 8:28","Matthew 5:16","Joshua 1:9","Psalms 46:1",
+  "Isaiah 41:10","Matthew 11:28","Romans 15:13","1 Peter 5:7"
+];
+
+const $ = id => document.getElementById(id);
+
+const state = {
+  selectedVerse: null,
+  requestNumber: 0,
+  voices: [],
+  utterances: [],
+  speechIndex: 0,
+  speaking: false,
+  paused: false,
+  currentPage: "read-view",
+  currentJournalId: null,
+  activeHighlight: null,
+  recognition: null,
+  listeningForCommand: false
+};
+
+function readStore(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : JSON.parse(value);
+  } catch (error) {
+    console.warn("Could not read local storage key:", key, error);
+    return fallback;
+  }
+}
+
+function writeStore(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (error) {
+    console.error("Could not save local data:", error);
+    setReadStatus("Storage is full or unavailable. Export a backup or free device space.");
+    return false;
+  }
+}
+
+function setReadStatus(message) {
+  $("read-status").textContent = message;
+}
+
+function setVoiceStatus(message) {
+  $("voice-status").textContent = message;
+}
+
+function escapeText(value) {
+  return String(value ?? "");
+}
+
+function normaliseBookName(name) {
+  const trimmed = name.trim();
+  if (/^psalm$/i.test(trimmed)) return "Psalms";
+  if (/^song of songs$/i.test(trimmed)) return "Song of Solomon";
+  return trimmed;
+}
+
+function selectedTranslation() {
+  return $("version").value;
+}
+
+function chapterCount(bookName) {
+  const index = BOOKS.indexOf(bookName);
+  return index < 0 ? 1 : CHAPTER_COUNTS[index];
+}
+
+function currentReference() {
+  return `${$("book").value} ${$("chapter").value}`;
+}
+
+function applyDarkTheme() {
+  document.documentElement.dataset.theme = "dark";
+  document.documentElement.style.colorScheme = "dark";
+}
+
+function initialiseDarkTheme() {
+  applyDarkTheme();
+}
+
+function updateReadingSize(nextSize) {
+  const size = Math.max(16, Math.min(34, nextSize));
+  document.documentElement.style.setProperty("--reader-size", `${size}px`);
+  writeStore(STORAGE.size, size);
+}
+
+function initialiseFont() {
+  const savedFont = readStore(STORAGE.font, "Georgia, serif");
+  $("font-family").value = savedFont;
+  applyReaderFont(savedFont);
+}
+
+function applyReaderFont(font) {
+  document.documentElement.style.setProperty("--reader-font", font);
+  $("font-preview").style.fontFamily = font;
+  writeStore(STORAGE.font, font);
+}
+
+function populateBooks() {
+  const fragment = document.createDocumentFragment();
+  BOOKS.forEach(book => fragment.append(new Option(book, book)));
+  $("book").replaceChildren(fragment);
+}
+
+function populateChapters() {
+  const total = chapterCount($("book").value);
+  const options = [];
+  for (let number = 1; number <= total; number += 1) {
+    options.push(new Option(String(number), String(number)));
+  }
+  $("chapter").replaceChildren(...options);
+}
+
+function safeCacheKey(reference, translation) {
+  return `brinton-bible-cache:${translation}:${reference}`;
+}
+
+async function fetchBible(reference) {
+  const translation = selectedTranslation();
+  const cacheKey = safeCacheKey(reference, translation);
+  const cached = readStore(cacheKey, null);
+  if (cached && Array.isArray(cached.verses)) return cached;
+
+  const url = `https://bible-api.com/${encodeURIComponent(reference)}?translation=${encodeURIComponent(translation)}`;
+  const response = await fetch(url, { headers: { "Accept": "application/json" } });
+  if (!response.ok) {
+    throw new Error(`Bible service returned ${response.status}`);
+  }
+
+  const data = await response.json();
+  if (!data || !Array.isArray(data.verses)) {
+    throw new Error("The Bible service returned an unexpected response.");
+  }
+
+  writeStore(cacheKey, data);
+  return data;
+}
+
+function getHighlights() {
+  return readStore(STORAGE.highlights, {});
+}
+
+function getSavedVerses() {
+  return readStore(STORAGE.saved, {});
+}
+
+function verseHighlightClass(reference) {
+  const colour = getHighlights()[reference];
+  return colour ? `highlight-${colour}` : "";
+}
+
+function makeVerseElement(verse) {
+  const reference = `${normaliseBookName(verse.book_name)} ${verse.chapter}:${verse.verse}`;
+  const paragraph = document.createElement("p");
+  const number = document.createElement("sup");
+
+  paragraph.className = `verse ${verseHighlightClass(reference)}`;
+  paragraph.dataset.reference = reference;
+  paragraph.tabIndex = 0;
+
+  number.textContent = String(verse.verse);
+  paragraph.append(number, document.createTextNode(verse.text.trim()));
+
+  paragraph.addEventListener("click", () => openVerseSheet(reference, verse.text.trim(), paragraph));
+  paragraph.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openVerseSheet(reference, verse.text.trim(), paragraph);
+    }
+  });
+
+  return paragraph;
+}
+
+function openVerseSheet(reference, text, element) {
+  document.querySelectorAll(".verse.selected").forEach(node => node.classList.remove("selected"));
+  element.classList.add("selected");
+
+  state.selectedVerse = { reference, text, element };
+  $("selected-reference").textContent = reference;
+  $("selected-text").textContent = text;
+
+  const saved = getSavedVerses()[reference];
+  $("verse-note").value = saved?.note || "";
+
+  $("verse-sheet").hidden = false;
+}
+
+function closeVerseSheet() {
+  $("verse-sheet").hidden = true;
+  document.querySelectorAll(".verse.selected").forEach(node => node.classList.remove("selected"));
+}
+
+function applyHighlight(reference, colour) {
+  const highlights = getHighlights();
+  if (colour) highlights[reference] = colour;
+  else delete highlights[reference];
+
+  if (!writeStore(STORAGE.highlights, highlights)) return;
+
+  document.querySelectorAll(".verse").forEach(element => {
+    if (element.dataset.reference !== reference) return;
+    element.classList.remove(
+      "highlight-yellow","highlight-green","highlight-blue","highlight-pink"
+    );
+    if (colour) element.classList.add(`highlight-${colour}`);
+  });
+}
+
+function saveSelectedVerse() {
+  if (!state.selectedVerse) return;
+
+  const saved = getSavedVerses();
+  const { reference, text } = state.selectedVerse;
+  const note = $("verse-note").value.trim();
+
+  if (!note) {
+    delete saved[reference];
+  } else {
+    saved[reference] = { text, note, updatedAt: new Date().toISOString() };
+  }
+
+  if (writeStore(STORAGE.saved, saved)) {
+    closeVerseSheet();
+    renderSavedVerses();
+    setReadStatus(`Saved note for ${reference}.`);
+  }
+}
+
+async function shareSelectedVerse() {
+  if (!state.selectedVerse) return;
+  const { reference, text } = state.selectedVerse;
+  const shareText = `${text} (${reference})`;
+
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: "The Brinton Bible", text: shareText });
+    } else if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareText);
+      setReadStatus("Verse copied.");
+    } else {
+      setReadStatus("Sharing is not supported by this browser.");
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") setReadStatus("Could not share this verse.");
+  }
+}
+
+async function loadChapter() {
+  const requestId = ++state.requestNumber;
+  const book = $("book").value;
+  const chapter = $("chapter").value;
+  const reference = `${book} ${chapter}`;
+
+  stopVoice();
+  closeVerseSheet();
+  $("passage").replaceChildren();
+  setReadStatus(`Loading ${reference}…`);
+
+  try {
+    const data = await fetchBible(reference);
+    if (requestId !== state.requestNumber) return;
+
+    const fragment = document.createDocumentFragment();
+    data.verses.forEach(verse => fragment.append(makeVerseElement(verse)));
+    $("passage").replaceChildren(fragment);
+
+    setReadStatus(`${data.reference || reference} · ${data.verses.length} verses`);
+    writeStore(STORAGE.last, {
+      book,
+      chapter: Number(chapter),
+      translation: selectedTranslation()
+    });
+
+    updateReadingStreak();
+    setVoiceStatus("Chapter ready for narration.");
+    $("voice-progress").value = 0;
+  } catch (error) {
+    if (requestId !== state.requestNumber) return;
+    console.error(error);
+    setReadStatus("Could not load this chapter. Check your internet connection and try again.");
+    setVoiceStatus("Voice is waiting for a chapter to load.");
+  }
+}
+
+async function navigateToChapter(book, chapter) {
+  $("book").value = book;
+  populateChapters();
+  $("chapter").value = String(chapter);
+  await loadChapter();
+}
+
+async function changeChapter(direction) {
+  let bookIndex = BOOKS.indexOf($("book").value);
+  let chapter = Number($("chapter").value) + direction;
+
+  if (chapter < 1) {
+    bookIndex = (bookIndex - 1 + BOOKS.length) % BOOKS.length;
+    chapter = CHAPTER_COUNTS[bookIndex];
+  } else if (chapter > CHAPTER_COUNTS[bookIndex]) {
+    bookIndex = (bookIndex + 1) % BOOKS.length;
+    chapter = 1;
+  }
+
+  await navigateToChapter(BOOKS[bookIndex], chapter);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateReadingStreak() {
+  const today = new Date().toLocaleDateString("en-CA");
+  const previous = readStore(STORAGE.streak, { date: "", count: 0 });
+
+  if (previous.date !== today) {
+    const yesterdayDate = new Date();
+    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+    const yesterday = yesterdayDate.toLocaleDateString("en-CA");
+    previous.count = previous.date === yesterday ? previous.count + 1 : 1;
+    previous.date = today;
+    writeStore(STORAGE.streak, previous);
+  }
+
+  $("streak").textContent = `${previous.count} day reading streak`;
+}
+
+function renderSavedVerses() {
+  const saved = getSavedVerses();
+  const filter = $("saved-filter").value.toLowerCase();
+  const entries = Object.entries(saved).filter(([reference, item]) => {
+    return `${reference} ${item.text} ${item.note}`.toLowerCase().includes(filter);
+  });
+
+  if (!entries.length) {
+    $("saved-list").innerHTML = "";
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = filter ? "No saved verses match that search." : "Your saved verses and notes will appear here.";
+    $("saved-list").append(empty);
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  entries.forEach(([reference, item]) => {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const title = document.createElement("strong");
+    title.textContent = reference;
+
+    const verse = document.createElement("p");
+    verse.textContent = item.text;
+
+    const note = document.createElement("p");
+    note.textContent = item.note;
+
+    const actions = document.createElement("div");
+    actions.className = "row";
+
+    const open = document.createElement("button");
+    open.textContent = "Open verse";
+    open.addEventListener("click", () => openReference(reference));
+
+    const remove = document.createElement("button");
+    remove.className = "danger";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => {
+      if (!confirm(`Remove the saved note for ${reference}?`)) return;
+      const latest = getSavedVerses();
+      delete latest[reference];
+      writeStore(STORAGE.saved, latest);
+      renderSavedVerses();
+    });
+
+    actions.append(open, remove);
+    card.append(title, verse, note, actions);
+    fragment.append(card);
+  });
+
+  $("saved-list").replaceChildren(fragment);
+}
+
+async function openReference(reference) {
+  const match = reference.match(/^(.*)\s+(\d+):(\d+)$/);
+  if (!match) {
+    setReadStatus("Use a reference such as John 3:16.");
+    return;
+  }
+
+  const book = normaliseBookName(match[1]);
+  const chapter = Number(match[2]);
+  const verseNumber = Number(match[3]);
+
+  if (!BOOKS.includes(book) || chapter < 1 || chapter > chapterCount(book)) {
+    setReadStatus("That Bible reference was not recognised.");
+    return;
+  }
+
+  showPage("read-view");
+  await navigateToChapter(book, chapter);
+
+  const target = [...$("passage").children].find(element => {
+    return element.dataset.reference === `${book} ${chapter}:${verseNumber}`;
+  });
+
+  if (target) {
+    target.scrollIntoView({ block: "center", behavior: "smooth" });
+    target.click();
+  }
+}
+
+function showPage(pageId) {
+  stopVoice();
+  closeVerseSheet();
+
+  const pages = ["read-view","today-view","journal-view","saved-view","settings-view"];
+  pages.forEach(id => { $(id).hidden = id !== pageId; });
+
+  document.querySelectorAll("nav [data-page]").forEach(button => {
+    button.removeAttribute("aria-current");
+    if (button.dataset.page === pageId) button.setAttribute("aria-current", "page");
+  });
+
+  state.currentPage = pageId;
+
+  if (pageId === "journal-view") renderJournal();
+  if (pageId === "saved-view") renderSavedVerses();
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function loadPassageInto(target, reference) {
+  target.textContent = "Loading passage…";
+  try {
+    const data = await fetchBible(reference);
+    const fragment = document.createDocumentFragment();
+    const heading = document.createElement("h3");
+    heading.textContent = data.reference || reference;
+    fragment.append(heading);
+    data.verses.forEach(verse => fragment.append(makeVerseElement(verse)));
+    target.replaceChildren(fragment);
+  } catch (error) {
+    console.error(error);
+    target.textContent = "Could not find that passage. Check the spelling and connection.";
+  }
+}
+
+function getDailyReference() {
+  const start = new Date(new Date().getFullYear(), 0, 0);
+  const day = Math.floor((Date.now() - start.getTime()) / 86400000);
+  return DAILY_REFERENCES[day % DAILY_REFERENCES.length];
+}
+
+function showDailyVerse() {
+  loadPassageInto($("daily-verse"), getDailyReference());
+}
+
+function findPassage() {
+  const reference = $("reference-input").value.trim();
+  if (!reference) return;
+  loadPassageInto($("search-result"), reference);
+}
+
+function getJournal() {
+  return readStore(STORAGE.journal, []);
+}
+
+function saveJournalEntry() {
+  const title = $("journal-title").value.trim();
+  const reference = $("journal-reference").value.trim();
+  const body = $("journal-body").value.trim();
+
+  if (!body) {
+    $("journal-status").textContent = "Write something before saving.";
+    return;
+  }
+
+  const entries = getJournal();
+  const now = new Date().toISOString();
+
+  if (state.currentJournalId) {
+    const index = entries.findIndex(entry => entry.id === state.currentJournalId);
+    if (index >= 0) {
+      entries[index] = {
+        ...entries[index],
+        title: title || "Untitled reflection",
+        reference,
+        body,
+        updatedAt: now
+      };
+    }
+  } else {
+    entries.unshift({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2,8)}`,
+      title: title || "Untitled reflection",
+      reference,
+      body,
+      createdAt: now,
+      updatedAt: now
+    });
+  }
+
+  if (writeStore(STORAGE.journal, entries)) {
+    clearJournalEditor();
+    $("journal-status").textContent = "Journal entry saved on this device.";
+    renderJournal();
+  }
+}
+
+function clearJournalEditor() {
+  $("journal-title").value = "";
+  $("journal-reference").value = "";
+  $("journal-body").value = "";
+  state.currentJournalId = null;
+  $("journal-save").textContent = "Save journal entry";
+}
+
+function editJournalEntry(id) {
+  const entry = getJournal().find(item => item.id === id);
+  if (!entry) return;
+
+  state.currentJournalId = id;
+  $("journal-title").value = entry.title || "";
+  $("journal-reference").value = entry.reference || "";
+  $("journal-body").value = entry.body || "";
+  $("journal-save").textContent = "Update journal entry";
+  $("journal-title").focus();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function deleteJournalEntry(id) {
+  if (!confirm("Delete this journal entry?")) return;
+  const entries = getJournal().filter(entry => entry.id !== id);
+  if (writeStore(STORAGE.journal, entries)) renderJournal();
+}
+
+function renderJournal() {
+  const query = $("journal-filter").value.trim().toLowerCase();
+  const entries = getJournal().filter(entry => {
+    return `${entry.title} ${entry.reference} ${entry.body}`.toLowerCase().includes(query);
+  });
+
+  if (!entries.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = query ? "No journal entries match that search." : "Your first journal entry will appear here.";
+    $("journal-list").replaceChildren(empty);
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  entries.forEach(entry => {
+    const article = document.createElement("article");
+    article.className = "journal-entry";
+
+    const title = document.createElement("h3");
+    title.textContent = entry.title || "Untitled reflection";
+
+    const time = document.createElement("time");
+    const date = new Date(entry.updatedAt || entry.createdAt);
+    time.textContent = Number.isNaN(date.getTime()) ? "" : date.toLocaleString();
+
+    const reference = document.createElement("p");
+    reference.className = "subtle";
+    reference.textContent = entry.reference ? `Bible reference: ${entry.reference}` : "";
+
+    const body = document.createElement("p");
+    body.textContent = entry.body;
+
+    const actions = document.createElement("div");
+    actions.className = "row";
+
+    const edit = document.createElement("button");
+    edit.textContent = "Edit";
+    edit.addEventListener("click", () => editJournalEntry(entry.id));
+
+    const remove = document.createElement("button");
+    remove.className = "danger";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", () => deleteJournalEntry(entry.id));
+
+    actions.append(edit, remove);
+    article.append(title, time, reference, body, actions);
+    fragment.append(article);
+  });
+
+  $("journal-list").replaceChildren(fragment);
+}
+
+/* ============================================================
+   VOICE NARRATION
+   ============================================================ */
+
+function speechAvailable() {
+  return "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+}
+
+function getSpeechEngine() {
+  return window.speechSynthesis;
+}
+
+function loadAvailableVoices() {
+  if (!speechAvailable()) {
+    $("voice-support").textContent = "Not supported here";
+    $("voice-play").disabled = true;
+    $("voice-pause").disabled = true;
+    $("voice-resume").disabled = true;
+    $("voice-stop").disabled = true;
+    setVoiceStatus("This browser does not provide text-to-speech.");
+    return;
+  }
+
+  const voices = getSpeechEngine().getVoices();
+  state.voices = voices;
+
+  const select = $("voice-select");
+  const previous = readStore(STORAGE.voice, "");
+  const options = voices.map((voice, index) => {
+    const option = new Option(`${voice.name} (${voice.lang})`, String(index));
+    if (voice.voiceURI === previous) option.selected = true;
+    return option;
+  });
+
+  select.replaceChildren(...options);
+
+  if (!voices.length) {
+    select.add(new Option("Device default voice", "-1"));
+    $("voice-support").textContent = "Waiting for device voices";
+  } else {
+    $("voice-support").textContent = `${voices.length} voice(s) available`;
+    if (previous) {
+      const matching = voices.findIndex(voice => voice.voiceURI === previous);
+      if (matching >= 0) select.value = String(matching);
+    }
+  }
+}
+
+function selectedSpeechVoice() {
+  const index = Number($("voice-select").value);
+  return Number.isInteger(index) && index >= 0 ? state.voices[index] || null : null;
+}
+
+function saveVoiceSettings() {
+  const voice = selectedSpeechVoice();
+  writeStore(STORAGE.voice, voice ? voice.voiceURI : "");
+  writeStore(STORAGE.rate, Number($("voice-rate").value));
+  writeStore(STORAGE.pitch, Number($("voice-pitch").value));
+}
+
+function applyVoiceSettings() {
+  $("voice-rate").value = readStore(STORAGE.rate, 1);
+  $("voice-pitch").value = readStore(STORAGE.pitch, 1);
+  $("rate-value").textContent = `${Number($("voice-rate").value).toFixed(2)}×`;
+  $("pitch-value").textContent = Number($("voice-pitch").value).toFixed(2);
+}
+
+function splitTextForSpeech(text, maxLength = 220) {
+  const words = text.trim().split(/\s+/);
+  const chunks = [];
+  let current = "";
+
+  words.forEach(word => {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length > maxLength && current) {
+      chunks.push(current);
+      current = word;
+    } else {
+      current = candidate;
+    }
+  });
+
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+function getChapterVersesForSpeech() {
+  return [...$("passage").querySelectorAll(".verse")].map(element => {
+    const number = element.querySelector("sup")?.textContent || "";
+    const text = element.lastChild?.textContent || "";
+    return {
+      element,
+      text: `${number}. ${text}`.trim()
+    };
+  });
+}
+
+function clearReadingMarker() {
+  document.querySelectorAll(".verse.reading").forEach(element => {
+    element.classList.remove("reading");
+  });
+}
+
+function updateVoiceProgress() {
+  const total = state.utterances.length;
+  const progress = total ? Math.round((state.speechIndex / total) * 100) : 0;
+  $("voice-progress").value = Math.max(0, Math.min(100, progress));
+}
+
+function stopVoice() {
+  state.speaking = false;
+  state.paused = false;
+  state.utterances = [];
+  state.speechIndex = 0;
+
+  if (speechAvailable()) getSpeechEngine().cancel();
+
+  clearReadingMarker();
+  $("voice-play").textContent = "Play";
+  $("voice-progress").value = 0;
+  setVoiceStatus("Voice ready.");
+}
+
+function pauseVoice() {
+  if (!speechAvailable() || !state.speaking) {
+    setVoiceStatus("Start narration before pausing.");
+    return;
+  }
+
+  getSpeechEngine().pause();
+  state.paused = true;
+  $("voice-play").textContent = "Play";
+  setVoiceStatus("Narration paused.");
+}
+
+function resumeVoice() {
+  if (!speechAvailable() || !state.speaking || !state.paused) {
+    setVoiceStatus("There is no paused narration to resume.");
+    return;
+  }
+
+  getSpeechEngine().resume();
+  state.paused = false;
+  $("voice-play").textContent = "Playing…";
+  setVoiceStatus("Narration resumed.");
+}
+
+function speakNextChunk() {
+  if (!state.speaking) return;
+
+  if (state.speechIndex >= state.utterances.length) {
+    state.speaking = false;
+    state.paused = false;
+    clearReadingMarker();
+    $("voice-play").textContent = "Play";
+    $("voice-progress").value = 100;
+    setVoiceStatus("Chapter finished.");
+    return;
+  }
+
+  const item = state.utterances[state.speechIndex];
+  const utterance = new SpeechSynthesisUtterance(item.text);
+  const voice = selectedSpeechVoice();
+
+  if (voice) utterance.voice = voice;
+  utterance.rate = Number($("voice-rate").value);
+  utterance.pitch = Number($("voice-pitch").value);
+  utterance.volume = 1;
+
+  clearReadingMarker();
+  if (item.element?.isConnected) {
+    item.element.classList.add("reading");
+    item.element.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+
+  utterance.onstart = () => {
+    setVoiceStatus(`Reading verse ${state.speechIndex + 1} of ${state.utterances.length}…`);
+  };
+
+  utterance.onend = () => {
+    if (!state.speaking) return;
+    state.speechIndex += 1;
+    updateVoiceProgress();
+    speakNextChunk();
+  };
+
+  utterance.onerror = event => {
+    if (!state.speaking) return;
+    console.warn("Speech error:", event.error);
+    state.speaking = false;
+    clearReadingMarker();
+    $("voice-play").textContent = "Play";
+    setVoiceStatus(`Voice stopped: ${event.error || "speech error"}. Try again.`);
+  };
+
+  getSpeechEngine().speak(utterance);
+}
+
+function startVoice() {
+  if (!speechAvailable()) {
+    setVoiceStatus("Voice narration is not supported in this browser.");
+    return;
+  }
+
+  const verses = getChapterVersesForSpeech();
+  if (!verses.length) {
+    setVoiceStatus("Load a Bible chapter before starting narration.");
+    return;
+  }
+
+  getSpeechEngine().cancel();
+  state.utterances = [];
+
+  verses.forEach(verse => {
+    splitTextForSpeech(verse.text).forEach(text => {
+      state.utterances.push({ text, element: verse.element });
+    });
+  });
+
+  state.speechIndex = 0;
+  state.speaking = true;
+  state.paused = false;
+  $("voice-progress").value = 0;
+  $("voice-play").textContent = "Playing…";
+  saveVoiceSettings();
+  setVoiceStatus("Starting narration…");
+  speakNextChunk();
+}
+
+function testSelectedVoice() {
+  if (!speechAvailable()) {
+    setVoiceStatus("Text-to-speech is unavailable in this browser.");
+    return;
+  }
+
+  getSpeechEngine().cancel();
+  const utterance = new SpeechSynthesisUtterance(
+    "Welcome to the Brinton Bible. Your selected voice is ready."
+  );
+  const voice = selectedSpeechVoice();
+  if (voice) utterance.voice = voice;
+  utterance.rate = Number($("voice-rate").value);
+  utterance.pitch = Number($("voice-pitch").value);
+  utterance.onstart = () => setVoiceStatus("Testing the selected voice…");
+  utterance.onend = () => setVoiceStatus("Voice test complete.");
+  utterance.onerror = () => setVoiceStatus("Voice test failed. Try another voice.");
+  getSpeechEngine().speak(utterance);
+}
+
+/* ============================================================
+   OPTIONAL VOICE COMMANDS
+   ============================================================ */
+
+function speechRecognitionConstructor() {
+  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+}
+
+function startVoiceCommand() {
+  const Recognition = speechRecognitionConstructor();
+  if (!Recognition) {
+    setVoiceStatus("Voice commands are not supported here. Use the reading buttons.");
+    return;
+  }
+
+  if (state.recognition) {
+    state.recognition.stop();
+    state.recognition = null;
+  }
+
+  const recognition = new Recognition();
+  state.recognition = recognition;
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    state.listeningForCommand = true;
+    setVoiceStatus("Listening for a Bible command…");
+  };
+
+  recognition.onresult = event => {
+    const phrase = event.results?.[0]?.[0]?.transcript?.toLowerCase().trim() || "";
+    handleVoiceCommand(phrase);
+  };
+
+  recognition.onerror = event => {
+    setVoiceStatus(`Voice command error: ${event.error || "unknown error"}.`);
+  };
+
+  recognition.onend = () => {
+    state.listeningForCommand = false;
+    state.recognition = null;
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    setVoiceStatus("Could not start the microphone. Check browser permission.");
+  }
+}
+
+function handleVoiceCommand(phrase) {
+  if (!phrase) {
+    setVoiceStatus("I did not hear a command.");
+    return;
+  }
+
+  if (phrase.includes("pause")) {
+    pauseVoice();
+    return;
+  }
+
+  if (phrase.includes("resume") || phrase.includes("continue")) {
+    resumeVoice();
+    return;
+  }
+
+  if (phrase.includes("stop")) {
+    stopVoice();
+    return;
+  }
+
+  if (phrase.includes("play") || phrase.includes("read")) {
+    startVoice();
+    return;
+  }
+
+  if (phrase.includes("next chapter")) {
+    changeChapter(1);
+    return;
+  }
+
+  if (phrase.includes("previous chapter")) {
+    changeChapter(-1);
+    return;
+  }
+
+  setVoiceStatus(`Command not recognised: “${phrase}”. Try “play”, “pause”, “resume”, “stop”, or “next chapter”.`);
+}
+
+/* ============================================================
+   BACKUP AND RESTORE
+   ============================================================ */
+
+function makeBackupObject() {
+  return {
+    app: "The Brinton Bible",
+    version: "5.0",
+    exportedAt: new Date().toISOString(),
+    saved: getSavedVerses(),
+    highlights: getHighlights(),
+    journal: getJournal(),
+    studyCentre: {
+      prayers: readStore("brintonBible5Prayers", []),
+      collections: readStore("brintonBible5Collections", []),
+      goal: readStore("brintonBible5DailyGoal", 1),
+      progress: readStore("brintonBible5DailyProgress", {}),
+      focusSessions: readStore("brintonBible5FocusSessions", [])
+    }
+  };
+}
+
+function downloadBackup() {
+  const backup = makeBackupObject();
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {
+    type: "application/json"
+  });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "brinton-bible-5-backup.json";
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function restoreBackup(file) {
+  if (!file) return;
+
+  try {
+    const backup = JSON.parse(await file.text());
+    if (
+      !backup ||
+      typeof backup !== "object" ||
+      !backup.saved ||
+      !backup.highlights ||
+      !Array.isArray(backup.journal)
+    ) {
+      throw new Error("Invalid backup format");
+    }
+
+    const accepted = confirm("Restore this backup? Existing saved verses, highlights, and journal entries will be replaced.");
+    if (!accepted) return;
+
+    const success =
+      writeStore(STORAGE.saved, backup.saved) &&
+      writeStore(STORAGE.highlights, backup.highlights) &&
+      writeStore(STORAGE.journal, backup.journal);
+
+    if (!success) throw new Error("Storage could not be updated.");
+
+    // Version 5 backups also carry the Study Centre records.
+    // Version 4 backups remain valid and leave newer records untouched.
+    if (backup.studyCentre && typeof backup.studyCentre === "object") {
+      const study = backup.studyCentre;
+      writeStore("brintonBible5Prayers", Array.isArray(study.prayers) ? study.prayers : []);
+      writeStore("brintonBible5Collections", Array.isArray(study.collections) ? study.collections : []);
+      writeStore("brintonBible5DailyGoal", Number(study.goal) || 1);
+      writeStore("brintonBible5DailyProgress", study.progress && typeof study.progress === "object" ? study.progress : {});
+      writeStore("brintonBible5FocusSessions", Array.isArray(study.focusSessions) ? study.focusSessions : []);
+    }
+
+    renderSavedVerses();
+    renderJournal();
+    if (typeof window.renderBrintonStudyCentre === "function") window.renderBrintonStudyCentre();
+    setReadStatus("Backup restored successfully.");
+    alert("Brinton Bible backup restored.");
+  } catch (error) {
+    console.error(error);
+    alert("That file is not a valid Brinton Bible backup.");
+  } finally {
+    $("backup-file").value = "";
+  }
+}
+
+function clearBibleCache() {
+  if (!confirm("Clear downloaded Bible chapters from this browser? Your notes, highlights, and journal will stay saved.")) {
+    return;
+  }
+
+  const keys = [];
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index);
+    if (key?.startsWith("brinton-bible-cache:")) keys.push(key);
+  }
+  keys.forEach(key => localStorage.removeItem(key));
+  setReadStatus(`${keys.length} cached chapter(s) cleared.`);
+}
+
+/* ============================================================
+   EVENT WIRING
+   ============================================================ */
+
+function bindEvents() {
+  $("book").addEventListener("change", () => {
+    populateChapters();
+    loadChapter();
+  });
+
+  $("chapter").addEventListener("change", loadChapter);
+  $("version").addEventListener("change", loadChapter);
+
+  $("previous").addEventListener("click", () => changeChapter(-1));
+  $("next").addEventListener("click", () => changeChapter(1));
+
+  $("font-minus").addEventListener("click", () => {
+    const current = Number(readStore(STORAGE.size, 21));
+    updateReadingSize(current - 2);
+  });
+
+  $("font-plus").addEventListener("click", () => {
+    const current = Number(readStore(STORAGE.size, 21));
+    updateReadingSize(current + 2);
+  });
+
+  $("voice-play").addEventListener("click", startVoice);
+  $("voice-pause").addEventListener("click", pauseVoice);
+  $("voice-resume").addEventListener("click", resumeVoice);
+  $("voice-stop").addEventListener("click", stopVoice);
+  $("voice-command").addEventListener("click", startVoiceCommand);
+
+  $("voice-select").addEventListener("change", saveVoiceSettings);
+  $("voice-rate").addEventListener("input", () => {
+    $("rate-value").textContent = `${Number($("voice-rate").value).toFixed(2)}×`;
+    saveVoiceSettings();
+  });
+  $("voice-pitch").addEventListener("input", () => {
+    $("pitch-value").textContent = Number($("voice-pitch").value).toFixed(2);
+    saveVoiceSettings();
+  });
+
+  $("find-reference").addEventListener("click", findPassage);
+  $("reference-input").addEventListener("keydown", event => {
+    if (event.key === "Enter") findPassage();
+  });
+
+  $("sheet-close").addEventListener("click", closeVerseSheet);
+  $("save-verse").addEventListener("click", saveSelectedVerse);
+  $("share-verse").addEventListener("click", shareSelectedVerse);
+
+  document.querySelectorAll("[data-highlight]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (!state.selectedVerse) return;
+      applyHighlight(state.selectedVerse.reference, button.dataset.highlight);
+    });
+  });
+
+  $("saved-filter").addEventListener("input", renderSavedVerses);
+
+  $("journal-save").addEventListener("click", saveJournalEntry);
+  $("journal-clear").addEventListener("click", clearJournalEditor);
+  $("journal-filter").addEventListener("input", renderJournal);
+
+  $("backup-export").addEventListener("click", downloadBackup);
+  $("backup-import").addEventListener("click", () => $("backup-file").click());
+  $("backup-file").addEventListener("change", event => restoreBackup(event.target.files?.[0]));
+
+  $("font-family").addEventListener("change", event => applyReaderFont(event.target.value));
+  $("voice-test").addEventListener("click", testSelectedVoice);
+  $("clear-cache").addEventListener("click", clearBibleCache);
+  $("settings-back").addEventListener("click", () => showPage("read-view"));
+  $("open-settings").addEventListener("click", () => showPage("settings-view"));
+
+  document.querySelectorAll("nav [data-page]").forEach(button => {
+    button.addEventListener("click", () => showPage(button.dataset.page));
+  });
+
+  window.addEventListener("pagehide", () => {
+    if (speechAvailable()) getSpeechEngine().cancel();
+  });
+}
+
+/* ============================================================
+   STARTUP
+   ============================================================ */
+
+function restoreLastReading() {
+  const last = readStore(STORAGE.last, {
+    book: "John",
+    chapter: 1,
+    translation: "web"
+  });
+
+  const book = BOOKS.includes(last.book) ? last.book : "John";
+  const chapter = Math.max(1, Math.min(chapterCount(book), Number(last.chapter) || 1));
+
+  $("book").value = book;
+  populateChapters();
+  $("chapter").value = String(chapter);
+  $("version").value = last.translation === "kjv" ? "kjv" : "web";
+}
+
+function initialiseVoice() {
+  if (!speechAvailable()) {
+    loadAvailableVoices();
+    return;
+  }
+
+  applyVoiceSettings();
+  loadAvailableVoices();
+
+  if (typeof getSpeechEngine().onvoiceschanged !== "undefined") {
+    getSpeechEngine().onvoiceschanged = loadAvailableVoices;
+  }
+
+  // Some Android browsers populate voices shortly after page startup.
+  window.setTimeout(loadAvailableVoices, 600);
+}
+
+function initialiseApp() {
+  initialiseDarkTheme();
+  populateBooks();
+
+  const size = Number(readStore(STORAGE.size, 21));
+  updateReadingSize(Number.isFinite(size) ? size : 21);
+
+  initialiseFont();
+  bindEvents();
+  initialiseVoice();
+  restoreLastReading();
+  updateReadingStreak();
+  loadChapter();
+}
+
+document.addEventListener("DOMContentLoaded", initialiseApp);
+
+
+/* ============================================================
+   BRINTON BIBLE 5.0 — STUDY CENTRE MODULE
+   This module is additive: the original reader, voice engine,
+   notes, journal, highlights, and backup flow remain intact.
+   ============================================================ */
+(function BrintonStudyCentre(){
+  "use strict";
+
+  const KEYS = Object.freeze({
+    prayers: "brintonBible5Prayers",
+    collections: "brintonBible5Collections",
+    goal: "brintonBible5DailyGoal",
+    progress: "brintonBible5DailyProgress",
+    focusSessions: "brintonBible5FocusSessions"
+  });
+
+  const PROMPTS = Object.freeze([
+    {title:"Observe",question:"What does the passage actually say? Notice repeated words, people, places, and actions."},
+    {title:"Understand",question:"What did this passage mean in its original setting? What is happening around it?"},
+    {title:"Connect",question:"How does this passage connect with the wider message of the Bible?"},
+    {title:"Reflect",question:"What does this passage reveal about God, people, wisdom, or faith?"},
+    {title:"Respond",question:"What is one thoughtful and practical response you can make today?"},
+    {title:"Remember",question:"Which phrase or verse would you like to remember, and why?"}
+  ]);
+
+  const byId = id => document.getElementById(id);
+
+  function read(key, fallback){
+    try{
+      const raw = localStorage.getItem(key);
+      if(raw === null) return fallback;
+      return JSON.parse(raw);
+    }catch(error){
+      console.warn("Study Centre could not read local data", error);
+      return fallback;
+    }
+  }
+
+  function write(key, value){
+    try{
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    }catch(error){
+      console.error("Study Centre could not save local data", error);
+      window.alert("This browser could not save the change. Export a backup or free some device storage.");
+      return false;
+    }
+  }
+
+  function safeText(value){
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[character]);
+  }
+
+  function makeId(){
+    if(window.crypto && typeof window.crypto.randomUUID === "function"){
+      return window.crypto.randomUUID();
+    }
+    return "v5-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,10);
+  }
+
+  function todayKey(){
+    const now = new Date();
+    return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+  }
+
+  function formatDate(timestamp){
+    const date = new Date(timestamp);
+    if(Number.isNaN(date.getTime())) return "Date unavailable";
+    return date.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
+  }
+
+  function createElement(tag, className, text){
+    const element = document.createElement(tag);
+    if(className) element.className = className;
+    if(text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  function emptyState(container, message){
+    container.replaceChildren(createElement("div","tool-empty",message));
+  }
+
+  function renderCounters(){
+    const progress = read(KEYS.progress,{});
+    const prayers = read(KEYS.prayers,[]);
+    const collections = read(KEYS.collections,[]);
+    const days = Object.keys(progress).filter(day => Array.isArray(progress[day]) && progress[day].length > 0).length;
+    byId("v5-days").textContent = String(days);
+    byId("v5-prayers").textContent = String(prayers.length);
+    byId("v5-collections").textContent = String(collections.length);
+  }
+
+  function getTodayProgress(){
+    const progress = read(KEYS.progress,{});
+    const value = progress[todayKey()];
+    return Array.isArray(value) ? value : [];
+  }
+
+  function renderGoal(){
+    const goalInput = byId("v5-goal");
+    const goal = Math.max(1,Math.min(20,Number(read(KEYS.goal,1)) || 1));
+    goalInput.value = String(goal);
+    const completed = getTodayProgress().length;
+    const percent = Math.min(100,Math.round((completed/goal)*100));
+    byId("v5-goal-fill").style.width = percent + "%";
+    byId("v5-goal-status").textContent = completed + " of " + goal + " chapters recorded today (" + percent + "%).";
+  }
+
+  function setGoal(){
+    const input = byId("v5-goal");
+    const value = Math.max(1,Math.min(20,Number(input.value) || 1));
+    input.value = String(value);
+    write(KEYS.goal,value);
+    renderGoal();
+  }
+
+  function markChapterRead(){
+    const progress = read(KEYS.progress,{});
+    const today = todayKey();
+    if(!Array.isArray(progress[today])) progress[today] = [];
+    const book = byId("book")?.value || "Unknown book";
+    const chapter = byId("chapter")?.value || "1";
+    const reference = book + " " + chapter;
+    if(!progress[today].includes(reference)) progress[today].push(reference);
+    if(write(KEYS.progress,progress)){
+      renderGoal();
+      renderCounters();
+      announce("Recorded " + reference + " for today.");
+    }
+  }
+
+  function announce(message){
+    const status = byId("v5-goal-status");
+    if(status) status.textContent = message;
+  }
+
+  function renderPrayers(){
+    const container = byId("v5-prayer-list");
+    const prayers = read(KEYS.prayers,[]).slice().sort((a,b)=>b.created-a.created);
+    container.replaceChildren();
+    if(!prayers.length){emptyState(container,"Your prayer list is empty. Add an intention above.");return;}
+    prayers.forEach(prayer=>{
+      const item = createElement("article","tool-item");
+      const head = createElement("div","tool-item-head");
+      const title = createElement("strong","",prayer.title);
+      const status = createElement("span","tool-tag",prayer.answered?"Answered":"Prayer");
+      head.append(title,status);
+      const date = createElement("small","",formatDate(prayer.created));
+      item.append(head,date);
+      if(prayer.body) item.append(createElement("p","",prayer.body));
+      const actions = createElement("div","tool-actions");
+      const toggle = createElement("button","",prayer.answered?"Mark active":"Mark answered");
+      toggle.type = "button";
+      toggle.addEventListener("click",()=>updatePrayer(prayer.id,{answered:!prayer.answered}));
+      const remove = createElement("button","danger","Delete");
+      remove.type = "button";
+      remove.addEventListener("click",()=>deletePrayer(prayer.id));
+      actions.append(toggle,remove);
+      item.append(actions);
+      container.append(item);
+    });
+  }
+
+  function addPrayer(){
+    const title = byId("v5-prayer-title").value.trim();
+    const body = byId("v5-prayer-body").value.trim();
+    if(!title){window.alert("Enter a short title for this prayer intention.");return;}
+    const prayers = read(KEYS.prayers,[]);
+    prayers.push({id:makeId(),title,body,created:Date.now(),answered:false});
+    if(write(KEYS.prayers,prayers)){
+      byId("v5-prayer-title").value = "";
+      byId("v5-prayer-body").value = "";
+      renderPrayers();renderCounters();
+    }
+  }
+
+  function updatePrayer(id,changes){
+    const prayers = read(KEYS.prayers,[]).map(item=>item.id===id?{...item,...changes}:item);
+    if(write(KEYS.prayers,prayers)){renderPrayers();renderCounters();}
+  }
+
+  function deletePrayer(id){
+    if(!window.confirm("Delete this prayer-list entry?")) return;
+    const prayers = read(KEYS.prayers,[]).filter(item=>item.id!==id);
+    if(write(KEYS.prayers,prayers)){renderPrayers();renderCounters();}
+  }
+
+  function renderCollections(){
+    const container = byId("v5-collection-list");
+    const collections = read(KEYS.collections,[]).slice().sort((a,b)=>b.created-a.created);
+    container.replaceChildren();
+    if(!collections.length){emptyState(container,"No saved collection verses yet. Add one above.");return;}
+    collections.forEach(entry=>{
+      const item = createElement("article","tool-item");
+      const head = createElement("div","tool-item-head");
+      head.append(createElement("strong","",entry.reference),createElement("span","tool-tag",entry.collection));
+      item.append(head,createElement("small","",formatDate(entry.created)));
+      if(entry.note) item.append(createElement("p","",entry.note));
+      const actions = createElement("div","tool-actions");
+      const open = createElement("button","primary","Open passage");
+      open.type = "button";
+      open.addEventListener("click",()=>openReference(entry.reference));
+      const remove = createElement("button","danger","Remove");
+      remove.type = "button";
+      remove.addEventListener("click",()=>removeCollection(entry.id));
+      actions.append(open,remove);item.append(actions);container.append(item);
+    });
+  }
+
+  function addCollection(){
+    const collection = byId("v5-collection-name").value.trim();
+    const reference = byId("v5-collection-ref").value.trim();
+    const note = byId("v5-collection-note").value.trim();
+    if(!collection || !reference){window.alert("Enter both a collection name and a Bible reference.");return;}
+    const entries = read(KEYS.collections,[]);
+    entries.push({id:makeId(),collection,reference,note,created:Date.now()});
+    if(write(KEYS.collections,entries)){
+      byId("v5-collection-ref").value="";
+      byId("v5-collection-note").value="";
+      renderCollections();renderCounters();
+    }
+  }
+
+  function removeCollection(id){
+    if(!window.confirm("Remove this verse from your collections?")) return;
+    const entries = read(KEYS.collections,[]).filter(item=>item.id!==id);
+    if(write(KEYS.collections,entries)){renderCollections();renderCounters();}
+  }
+
+  function openReference(reference){
+    const input = byId("reference-input");
+    if(input) input.value = reference;
+    if(typeof window.showPage === "function") window.showPage("today-view");
+    const button = byId("find-reference");
+    if(button) button.click();
+  }
+
+  function renderPrompts(){
+    const container = byId("v5-prompts");
+    container.replaceChildren();
+    PROMPTS.forEach(prompt=>{
+      const item = createElement("article","tool-item");
+      item.append(createElement("strong","",prompt.title));
+      item.append(createElement("p","",prompt.question));
+      container.append(item);
+    });
+  }
+
+  let focusInterval = null;
+  let focusRemaining = 0;
+
+  function formatClock(seconds){
+    const minutes = Math.floor(seconds/60);
+    const remainder = seconds%60;
+    return String(minutes).padStart(2,"0")+":"+String(remainder).padStart(2,"0");
+  }
+
+  function updateFocusClock(){
+    byId("v5-focus-clock").textContent = formatClock(focusRemaining);
+  }
+
+  function stopFocus(completed){
+    if(focusInterval !== null){window.clearInterval(focusInterval);focusInterval=null;}
+    byId("focus-overlay").hidden = true;
+    if(completed){
+      const sessions = read(KEYS.focusSessions,[]);
+      sessions.push({completed:Date.now(),duration:focusRemaining===0?Number(byId("v5-focus-minutes").value):0});
+      write(KEYS.focusSessions,sessions);
+    }
+  }
+
+  function startFocus(){
+    const minutes = Math.max(1,Math.min(60,Number(byId("v5-focus-minutes").value)||10));
+    if(focusInterval !== null) window.clearInterval(focusInterval);
+    focusRemaining = minutes*60;
+    updateFocusClock();
+    byId("v5-focus-status").textContent = "A quiet session is in progress.";
+    byId("focus-overlay").hidden = false;
+    focusInterval = window.setInterval(()=>{
+      focusRemaining = Math.max(0,focusRemaining-1);
+      updateFocusClock();
+      if(focusRemaining===0){
+        stopFocus(true);
+        byId("v5-focus-status").textContent = "Session complete. Take a moment to reflect.";
+        window.alert("Your focus reading session is complete.");
+      }
+    },1000);
+  }
+
+  function bind(){
+    byId("v5-goal").addEventListener("change",setGoal);
+    byId("v5-mark-reading").addEventListener("click",markChapterRead);
+    byId("v5-prayer-add").addEventListener("click",addPrayer);
+    byId("v5-collection-add").addEventListener("click",addCollection);
+    byId("v5-focus-start").addEventListener("click",startFocus);
+    byId("v5-focus-stop").addEventListener("click",()=>stopFocus(false));
+    window.addEventListener("pagehide",()=>{if(focusInterval!==null)window.clearInterval(focusInterval);});
+  }
+
+  function initialise(){
+    bind();
+    renderGoal();
+    renderPrayers();
+    renderCollections();
+    renderPrompts();
+    renderCounters();
+  }
+
+  window.renderBrintonStudyCentre = function(){
+    renderGoal();renderPrayers();renderCollections();renderPrompts();renderCounters();
+  };
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded",initialise,{once:true});
+  }else{
+    initialise();
+  }
+})();
+
+</script>
+</body>
+</html>
+
+<!--
+BRINTON BIBLE 5.0 — BUILT-IN USER AND DEVELOPER REFERENCE
+The following reference notes are intentionally included in the source file.
+They document the features and expected behaviour for future maintenance.
+
+SECTION: VOICE NARRATION GUIDE
+------------------------------
+Voice narration is powered by the browser SpeechSynthesis interface.
+Speech voices are supplied by the operating system and browser.
+The app does not download or bundle proprietary voice recordings.
+Voice availability differs between Android browsers and desktop browsers.
+On Android, Chrome usually exposes voices installed by the device.
+Some voices require an internet connection for their first use.
+Press Play to read the currently displayed chapter from its beginning.
+Press Pause to pause narration without losing the current position.
+Press Resume to continue narration from the paused position.
+Press Stop to cancel narration and clear the reading marker.
+The selected voice is stored locally by its voiceURI.
+The selected speed is stored locally as a numeric value.
+The selected pitch is stored locally as a numeric value.
+Speech is divided into short chunks to avoid long-utterance limits.
+Chunk boundaries are kept within the current verse where possible.
+The active verse is outlined while its text is being spoken.
+The page scrolls to the active verse during narration.
+Changing chapter cancels the previous narration session.
+Changing translation reloads the chapter before narration can restart.
+Speech playback may stop when the browser tab is closed.
+Some browsers suspend speech when the screen is locked.
+Battery-saving settings can pause background browser activity.
+If no voice appears, wait briefly and reopen the voice selector.
+If a voice sounds wrong, test another voice from the selector.
+Speech speed can be adjusted without changing the Bible text.
+Pitch changes the tone of the selected speech voice.
+The voice test button reads a short original welcome sentence.
+Voice playback uses the device volume controls.
+Raise media volume if the browser is speaking too quietly.
+Make sure silent mode or audio restrictions are not blocking playback.
+Bluetooth audio devices may become the active output automatically.
+The voice controls are separate from the optional microphone commands.
+Microphone commands are not needed for ordinary narration.
+Microphone commands require browser permission when supported.
+Voice command recognition is not supported by every browser.
+The app never records a continuous background microphone stream.
+The microphone command recogniser is started only by a user action.
+Available voice commands include play, pause, resume, and stop.
+Available navigation commands include next chapter and previous chapter.
+Voice commands use the browser's speech recognition implementation.
+Recognition language is set to English in this version.
+Recognition may mishear book names or chapter numbers.
+Use the visible book and chapter selectors for exact navigation.
+Voice recognition permission can be revoked in browser settings.
+Voice narration does not require microphone permission.
+Text-to-speech and speech recognition are separate browser features.
+An unsupported microphone feature does not disable narration.
+An unsupported narration feature does not disable reading or notes.
+Voice support is checked when the app starts.
+Device voices may load asynchronously after the page appears.
+The app refreshes the voice list after the browser reports voice changes.
+Speech errors are reported in the voice status line.
+An error can be caused by unavailable voice data or browser restrictions.
+Try reloading the page if the speech engine becomes unresponsive.
+Try stopping narration before selecting another voice.
+Try a slower speed if words are being pronounced unclearly.
+Try the device default voice if a selected voice fails.
+Do not assume all voices support every language equally.
+English voice quality depends on the installed language package.
+WEB and KJV text are read using the same narration controls.
+Bible punctuation is retained to help the speech engine pause naturally.
+Verse numbers are spoken before each verse.
+The progress indicator advances as speech chunks complete.
+The progress bar represents narration progress, not download progress.
+At the end of a chapter the app reports that the chapter is finished.
+Starting Play again begins the chapter from its first verse.
+Pause and Resume preserve the current browser speech position.
+Stop intentionally discards the current narration position.
+Navigation intentionally discards the previous chapter narration position.
+Speech synthesis is not a live conversational AI voice assistant.
+It reads the displayed Bible passage aloud using device voices.
+An internet connection is required to fetch uncached Bible chapters.
+Previously cached chapters may remain readable offline.
+Speech voice availability may still depend on the device.
+Use the visible interface if voice commands are unavailable.
+These notes describe expected browser behaviour, not a guarantee for every device.
+
+SECTION: JOURNAL GUIDE
+----------------------
+The journal is designed for personal reflections connected to Bible reading.
+Each journal entry can have a title.
+Each journal entry can have an optional Bible reference.
+Each journal entry contains a free-form reflection body.
+Journal entries are stored in the browser's local storage.
+Entries are ordered with the newest entry first.
+Use Save journal entry to create a new entry.
+Use Edit to load an existing entry into the editor.
+Use Update journal entry to save edits to an existing entry.
+Use Delete to remove an entry after confirming the action.
+Use Clear editor to empty the current editor fields.
+Clearing the editor does not delete a saved journal entry.
+Use the journal search field to filter existing entries.
+Search checks the title, reference, and reflection body.
+Search results update while text is typed.
+Journal dates are displayed using the device's local date format.
+Editing an entry updates its modified timestamp.
+New entries store both created and modified timestamps.
+An empty reflection cannot be saved.
+Titles are limited to one hundred characters.
+Reflection text is limited to twelve thousand characters per entry.
+Journal content is plain text and is not interpreted as HTML.
+Plain text storage helps prevent injected markup from being executed.
+Journal entries are included in the JSON backup.
+Restore a backup to move entries to another browser or device.
+Browser data can be cleared by the device owner or browser settings.
+Export a backup before clearing site data.
+Private browsing sessions may not preserve local storage permanently.
+Local storage is not synchronised automatically between devices.
+The journal is not protected by a separate password in this version.
+Do not store passwords or highly sensitive private information in it.
+Use your device's normal security controls to protect your data.
+An entry can refer to a verse without copying the whole passage.
+Use a reference such as John 1:1–5 in the reference field.
+The reference field is a note and does not validate the reference.
+Journal entries remain separate from verse notes.
+Verse notes are shown in the Saved section.
+Journal reflections are shown in the Journal section.
+Exported backup files contain the journal text in readable JSON.
+Keep backup files in a place you control.
+Do not share a backup file if it contains private reflections.
+Restoring a backup replaces existing journal entries after confirmation.
+The app validates the main backup fields before restoring.
+An invalid backup is rejected without importing its content.
+Journal entries are not sent to the Bible text service.
+The Bible text service is used only for passage retrieval.
+Journal storage uses the browser localStorage interface.
+If storage is full, the app reports a save error.
+Remove unneeded data or export and clear older local data if needed.
+Journal entries can be searched by reference or a word in the body.
+Use descriptive titles to make later searching easier.
+Use the same Bible reference format used by the reading screen.
+These notes explain the intended journal workflow.
+
+SECTION: HIGHLIGHT AND VERSE NOTES GUIDE
+----------------------------------------
+Tap or click a verse to open the verse action sheet.
+The selected verse reference appears at the top of the sheet.
+The selected verse text is displayed below its reference.
+Choose Yellow to apply a yellow highlight.
+Choose Green to apply a green highlight.
+Choose Blue to apply a blue highlight.
+Choose Pink to apply a pink highlight.
+Choose Clear to remove the highlight from the selected verse.
+Highlight colours are designed for the dark reading theme.
+Highlights are saved locally by Bible reference.
+Highlights remain associated with the reference when the chapter is reloaded.
+Highlights are shared across WEB and KJV translations by reference.
+Verse notes are saved separately from highlight colours.
+Enter a note and press Save note to store it.
+Saving an empty note removes the saved note for that reference.
+Saved notes can be searched from the Saved page.
+Use Open verse to return to the verse in its chapter.
+Use Remove to delete a saved note after confirmation.
+Removing a note does not automatically clear the verse highlight.
+Clearing a highlight does not automatically delete a verse note.
+Verse text is fetched from the selected translation.
+Saved verse notes keep the verse text that was visible when saved.
+Share verse uses the native share sheet when the browser supports it.
+Clipboard copy is used when native sharing is unavailable and clipboard access exists.
+Sharing may require a secure context such as HTTPS.
+Highlight buttons update the selected verse immediately.
+Verse selection is marked with an outline.
+The reading marker used by narration is visually different from selection.
+Use the close button to dismiss the verse action sheet.
+Tap another verse to change the selected verse.
+All verse notes and highlights are included in backup files.
+Restoring a backup replaces saved verses and highlights after confirmation.
+These controls are designed for touch screens and mouse input.
+
+SECTION: BIBLE TEXT AND NETWORK GUIDE
+-------------------------------------
+The app retrieves Bible text from bible-api.com.
+The WEB option requests the World English Bible translation.
+The KJV option requests the King James Version.
+The selected translation is used for new chapter requests.
+Cached chapter responses are reused when available.
+Cache keys include the translation and passage reference.
+Changing translation requests the matching translation.
+An internet connection is needed for a chapter that is not cached.
+The API may be temporarily unavailable.
+Network failures are reported in the reading status line.
+The app checks that the response contains a verses array.
+Unexpected API responses are rejected rather than rendered as passage text.
+Passage text is inserted as text nodes rather than interpreted as HTML.
+Book and chapter selectors use the standard Bible book list.
+Chapter counts are used to populate the chapter selector.
+Previous chapter moves to the previous book when needed.
+Next chapter moves to the next book when needed.
+The navigation wraps at the beginning and end of the Bible.
+The one-chapter books are included in the chapter count table.
+Search accepts references understood by bible-api.com.
+Examples include John 3:16 and Psalms 23.
+Some reference aliases may be interpreted by the API.
+The app displays a friendly error if a reference cannot be loaded.
+The daily verse cycles through a small list of references.
+The daily verse is selected using the device's current date.
+The app does not claim the daily list is a complete devotional plan.
+Use the search tool to load a different passage.
+Bible passage caching is stored in local storage.
+Clear downloaded Bible cache removes only cached chapter responses.
+Clearing the cache does not remove saved notes or journal entries.
+The translation selector is labelled WEB and KJV.
+Bible content is supplied by the external text service.
+Check the source service for its current terms and availability.
+These notes explain the text retrieval flow.
+
+SECTION: FONT AND DISPLAY GUIDE
+-------------------------------
+The interface uses a dark-only colour palette.
+There is no light-theme toggle in this version.
+The document advertises a dark browser colour scheme.
+The page background is a near-black green.
+Panels use layered dark green surfaces.
+Primary actions use a forest green colour.
+Gold is used for verse numbers and focus accents.
+Muted green-grey text is used for supporting information.
+The four highlight colours have dark-theme variants.
+The reader font can be selected in Settings.
+Available font choices include Georgia and Arial.
+Verdana and Trebuchet MS are also available.
+Times New Roman and the system font are available.
+The chosen reader font is stored locally.
+The font selection affects the Bible verse text.
+The rest of the app uses the system interface font.
+Use A− to reduce the Bible text size.
+Use A+ to increase the Bible text size.
+Text size is clamped to a readable range.
+The chosen size is stored locally.
+The layout is responsive for mobile and desktop screens.
+The header respects the device top safe area.
+The bottom navigation respects the device bottom safe area.
+Buttons have a minimum touch target height.
+Keyboard focus has a visible gold outline.
+Reduced-motion preferences are respected.
+The active reading verse is outlined during narration.
+Panels use rounded corners and subtle borders.
+The layout uses a single main reading column.
+On wider screens, settings cards may use a wider grid.
+These notes describe the display choices.
+
+SECTION: BACKUP AND PRIVACY GUIDE
+---------------------------------
+Your notes, highlights, and journal are stored in browser local storage.
+The app does not provide an online account or cloud sync.
+The app does not upload journal entries to the Bible API.
+Bible passage requests are sent to bible-api.com.
+Browser local storage is specific to the browser profile and site origin.
+Opening the same file from a different origin may show different local data.
+GitHub Pages and a local file may have separate storage areas.
+Use the backup feature when moving the app between locations.
+Download backup creates a JSON file.
+The backup includes saved verses and notes.
+The backup includes verse highlight colours.
+The backup includes journal entries.
+The backup includes an export timestamp and app version.
+Restore backup asks for confirmation before replacing saved content.
+Keep a copy of important backup files.
+Do not upload private backup files to public repositories.
+Deleting browser site data can remove locally stored information.
+Browser storage is not a substitute for a dedicated secure archive.
+Use device-level access controls to protect private content.
+The app does not request an account password.
+The app does not ask for a phone number.
+The app does not ask for an email address.
+The app does not provide remote recovery without a backup file.
+These notes describe local storage behaviour.
+
+SECTION: TROUBLESHOOTING GUIDE
+------------------------------
+If the page is blank, check that the HTML file was saved completely.
+If the Bible chapter does not load, check the internet connection.
+If the Bible API is unavailable, try again later.
+If narration does not start, check the device media volume.
+If narration does not start, try another browser voice.
+If the voice list is empty, wait for the browser to load device voices.
+If the voice list stays empty, reload the page.
+If narration stops early, press Stop and then Play again.
+If speech sounds too fast, reduce the speed slider.
+If speech sounds too slow, increase the speed slider.
+If the voice sounds unnatural, select another installed voice.
+If the screen locks and speech stops, check battery optimisation settings.
+If the microphone button is unsupported, use the visible controls.
+If the microphone permission is denied, change browser site permissions.
+If the microphone cannot hear commands, check microphone access.
+If a voice command is misheard, use the book and chapter selectors.
+If a highlight disappears, check whether browser data was cleared.
+If a journal entry is missing, check the browser profile and site origin.
+If notes are missing after deployment, restore a backup file.
+If a saved verse does not open, verify the reference spelling.
+If the app cannot save, check available device storage.
+If the app layout looks too large, use A− to reduce verse size.
+If the text is hard to read, choose a different font in Settings.
+If the backup is rejected, export a fresh backup from this version.
+If a browser blocks clipboard access, use the native share option.
+If the browser blocks speech synthesis, try a supported browser.
+If the app is opened from a file URL, some browser features may be restricted.
+HTTPS hosting is recommended for reliable browser permissions.
+GitHub Pages provides HTTPS for published project pages.
+After editing, commit and push the updated index.html file.
+Wait for the hosting service to publish the latest commit.
+Refresh the page after deployment completes.
+Clear the browser cache if an old page is still displayed.
+These steps cover common browser and deployment problems.
+
+SECTION: ACCESSIBILITY AND KEYBOARD GUIDE
+-----------------------------------------
+All major navigation controls are real buttons.
+Book, chapter, translation, and font controls are labelled.
+Verse paragraphs can receive keyboard focus.
+Press Enter or Space on a focused verse to open its action sheet.
+Visible focus outlines help keyboard navigation.
+Status regions announce loading and narration messages.
+Journal text areas have associated labels.
+Search fields have accessible labels.
+Navigation buttons expose the current page with aria-current.
+The page uses semantic section elements.
+Buttons can be activated with keyboard input.
+Controls are sized for touch interaction.
+Colour is not the only way to identify the selected verse.
+The selected verse also receives an outline.
+The reading verse also receives an outline and reading status.
+Reduced motion is respected in the stylesheet.
+Text can be resized with the A− and A+ controls.
+Font choice can improve reading comfort.
+These notes describe accessibility features.
+
+SECTION: PROJECT MAINTENANCE NOTES
+----------------------------------
+The main document is a single-file HTML application.
+Styles are contained in the style element.
+Application logic is contained in the script element.
+No build step is required to run the page.
+No package manager is required.
+No external JavaScript framework is required.
+The Bible text service is the only required external data service.
+Voice playback is provided by browser APIs.
+Voice command recognition is optional and browser-dependent.
+Journal data is stored locally.
+Saved verse data is stored locally.
+Highlight data is stored locally.
+Bible chapter cache is stored locally.
+Settings are stored locally.
+The app uses descriptive storage key names.
+The app uses a central state object for runtime state.
+DOM elements are accessed through the small dollar helper.
+Network requests are asynchronous.
+Chapter request identifiers prevent stale requests replacing newer chapters.
+Passage text is rendered using DOM text nodes.
+User-entered journal content is rendered as text.
+Event listeners are registered during startup.
+Navigation stops narration before changing screens.
+Changing chapters stops the current narration.
+Backup export uses a JSON Blob.
+Backup restore validates required top-level fields.
+Cache clearing preserves personal notes and journal entries.
+The application is intended for personal Bible reading.
+Review the source before adding new external dependencies.
+Keep a backup before making substantial changes.
+Use a staging copy to test new features.
+Test the app on both mobile and desktop browsers.
+Test narration with the device's actual installed voices.
+Test journal save, edit, delete, and search.
+Test backup export and restore before relying on it.
+Test all four highlight colours against the dark background.
+Test the WEB and KJV translation selectors.
+Test previous and next chapter navigation.
+Test the app after publishing to GitHub Pages.
+These notes are included for future project maintenance.
+
+END OF BUILT-IN REFERENCE
+-->
+
+<!--
+BRINTON BIBLE 5.0 — EXTENDED PROJECT HANDBOOK
+This handbook is part of the source document and records implementation intent.
+It is deliberately specific so future edits can be tested and maintained.
+
+
+SECTION: RELEASE OVERVIEW
+-------------------------
+REF-0001: Version 5.0 extends the version 4 reader without replacing its core reading engine.
+REF-0002: The existing WEB and KJV translation selector remains available.
+REF-0003: The original 66-book navigation remains the source of book and chapter choices.
+REF-0004: The existing voice controls remain backed by the browser speech synthesis API.
+REF-0005: The existing verse sheet remains the primary place for highlights and verse notes.
+REF-0006: The journal remains a separate writing space for longer reflections.
+REF-0007: The Study Centre adds reading goals, prayer intentions, collections, prompts, and focus sessions.
+REF-0008: All Study Centre records are stored in browser local storage.
+REF-0009: No account, login, framework, build tool, or package manager is required.
+REF-0010: The app remains a single HTML document for simple hosting.
+
+SECTION: READING GOAL DATA MODEL
+--------------------------------
+REF-0011: The daily goal is an integer between one and twenty chapters.
+REF-0012: The goal value is stored under the brintonBible5DailyGoal key.
+REF-0013: Daily progress is stored as a date-keyed object.
+REF-0014: Date keys use the local calendar date in year-month-day form.
+REF-0015: Each date maps to a list of chapter references recorded by the reader.
+REF-0016: A chapter reference is recorded only once per local date.
+REF-0017: The progress bar never displays more than one hundred percent.
+REF-0018: Changing the goal does not erase completed chapter records.
+REF-0019: A user can record the currently selected book and chapter.
+REF-0020: The app does not claim to verify that a chapter was read in full.
+
+SECTION: PRAYER LIST DATA MODEL
+-------------------------------
+REF-0021: Each prayer record has an identifier, title, body, creation time, and answered state.
+REF-0022: Prayer titles are required and limited to one hundred characters.
+REF-0023: Prayer details are optional and limited to three thousand characters.
+REF-0024: The answered state is a boolean value.
+REF-0025: Prayer entries are displayed newest first.
+REF-0026: Mark answered toggles the answered state without deleting the record.
+REF-0027: Delete asks for confirmation before removing the entry.
+REF-0028: An empty prayer list displays a helpful empty-state message.
+REF-0029: User text is inserted through textContent rather than executable HTML.
+REF-0030: Prayer content remains on the current browser unless the user exports it separately.
+
+SECTION: VERSE COLLECTION DATA MODEL
+------------------------------------
+REF-0031: A collection entry stores its collection name, reference, note, identifier, and timestamp.
+REF-0032: The collection name and Bible reference are required.
+REF-0033: The optional note is limited to twelve hundred characters.
+REF-0034: Entries can share the same collection name to form a group.
+REF-0035: Each saved reference can be opened through the existing passage finder.
+REF-0036: Removing an entry requires confirmation.
+REF-0037: The module does not fabricate Bible verse text for an unverified reference.
+REF-0038: The reference finder remains responsible for resolving Bible references.
+REF-0039: The app preserves the spelling entered by the user.
+REF-0040: Collection data is stored separately from the existing bookmarks.
+
+SECTION: FOCUS SESSION BEHAVIOUR
+--------------------------------
+REF-0041: Focus sessions are available in five, ten, fifteen, twenty, and twenty-five minute presets.
+REF-0042: The focus overlay is a modal visual layer above the reader.
+REF-0043: The timer uses a one-second interval while the overlay is active.
+REF-0044: The displayed clock uses minutes and seconds.
+REF-0045: The user can end a session before the timer completes.
+REF-0046: A completed session is recorded locally with a completion timestamp.
+REF-0047: The timer does not prevent the device from sleeping.
+REF-0048: The timer does not promise background operation after the page is closed.
+REF-0049: Leaving the page clears the active interval to avoid a dangling timer.
+REF-0050: A focus session is a reading aid, not a device-wide lock or alarm.
+
+SECTION: SAFE DOM AND CONTENT HANDLING
+--------------------------------------
+REF-0051: User-entered titles are treated as plain text.
+REF-0052: User-entered notes are treated as plain text.
+REF-0053: The module avoids assigning user content to innerHTML.
+REF-0054: Dynamic list elements are created through document.createElement.
+REF-0055: Event handlers are attached directly to the created controls.
+REF-0056: The HTML escaping helper is available for any future template string work.
+REF-0057: The escaping helper maps ampersand, angle brackets, quotes, and apostrophes.
+REF-0058: No user-supplied string is evaluated as JavaScript.
+REF-0059: No remote script is injected by the Study Centre.
+REF-0060: The app should continue to avoid loading unknown third-party scripts.
+
+SECTION: LOCAL STORAGE AND PRIVACY
+----------------------------------
+REF-0061: Local storage is scoped to the browser origin that hosts the app.
+REF-0062: A file opened directly from disk may have different storage behaviour across browsers.
+REF-0063: GitHub Pages uses a stable HTTPS origin for normal persistent storage.
+REF-0064: Clearing browser site data can remove locally stored records.
+REF-0065: Private browsing modes may restrict persistence or clear data when closed.
+REF-0066: Moving to a new browser profile does not automatically move local storage.
+REF-0067: Moving to a new phone does not automatically move local storage.
+REF-0068: Export backups before changing devices or browser profiles.
+REF-0069: Do not store passwords or highly sensitive personal information in journal entries.
+REF-0070: The app does not transmit prayer records or journal entries to a server.
+
+SECTION: MANUAL TEST PLAN — READING
+-----------------------------------
+REF-0071: Open the app and confirm that the reader view is visible.
+REF-0072: Choose Genesis and chapter one, then load the chapter.
+REF-0073: Choose a later book and confirm the chapter list updates.
+REF-0074: Choose a book with one chapter and confirm chapter one remains selectable.
+REF-0075: Switch between WEB and KJV where the text service provides both.
+REF-0076: Use Previous chapter at the beginning of a book.
+REF-0077: Use Next chapter at the end of a book.
+REF-0078: Confirm that navigation stops current narration before loading another chapter.
+REF-0079: Confirm that a selected verse opens its action sheet.
+REF-0080: Confirm that the reading position is saved after navigation.
+
+SECTION: MANUAL TEST PLAN — HIGHLIGHTS
+--------------------------------------
+REF-0081: Select a verse and apply the yellow highlight.
+REF-0082: Reload the app and confirm the yellow highlight remains.
+REF-0083: Repeat the test with the green highlight.
+REF-0084: Repeat the test with the blue highlight.
+REF-0085: Repeat the test with the pink highlight.
+REF-0086: Clear a highlight and confirm the colour is removed.
+REF-0087: Select a verse with an existing note and confirm the note is visible.
+REF-0088: Save an updated note and reload the app.
+REF-0089: Confirm that a highlight on one verse does not colour adjacent verses.
+REF-0090: Confirm that selected and reading states remain visually distinguishable.
+
+SECTION: MANUAL TEST PLAN — VOICE
+---------------------------------
+REF-0091: Open the reader on a short chapter before testing narration.
+REF-0092: Press Play and confirm that a browser voice begins speaking.
+REF-0093: Press Pause and confirm that narration pauses.
+REF-0094: Press Resume and confirm that narration continues.
+REF-0095: Press Stop and confirm that narration ends.
+REF-0096: Choose another installed voice and test again.
+REF-0097: Adjust the speed slider and confirm the next utterance uses the new rate.
+REF-0098: Adjust the pitch slider and confirm the next utterance uses the new pitch.
+REF-0099: Test the voice list after the browser has loaded available voices.
+REF-0100: If no voice is available, confirm that the app shows a useful status message.
+
+SECTION: MANUAL TEST PLAN — JOURNAL
+-----------------------------------
+REF-0101: Create a journal entry with a title and body.
+REF-0102: Save an entry with an optional Bible reference.
+REF-0103: Reload the page and confirm the entry remains.
+REF-0104: Search for a word in the journal list.
+REF-0105: Open an existing entry for editing if the current journal interface supports it.
+REF-0106: Delete a test entry and confirm it disappears from the list.
+REF-0107: Try a long entry near the supported character limit.
+REF-0108: Confirm line breaks are preserved in displayed journal text.
+REF-0109: Confirm that text entered as markup is displayed as text.
+REF-0110: Export a backup after creating a test entry.
+
+SECTION: MANUAL TEST PLAN — STUDY CENTRE
+----------------------------------------
+REF-0111: Open the Study tab from the bottom navigation.
+REF-0112: Change the daily chapter goal and confirm the displayed value updates.
+REF-0113: Record the selected chapter and confirm the progress count increases.
+REF-0114: Record the same chapter twice and confirm it is not duplicated for the day.
+REF-0115: Add a prayer with a title and no body.
+REF-0116: Add a prayer with both a title and details.
+REF-0117: Mark a prayer answered and confirm its label changes.
+REF-0118: Mark the same prayer active again.
+REF-0119: Delete a prayer after confirming the prompt.
+REF-0120: Add a verse to a named collection.
+REF-0121: Open the saved reference and confirm the passage finder is used.
+REF-0122: Remove a collection entry after confirming the prompt.
+REF-0123: Start a short focus session and confirm the countdown changes.
+REF-0124: End a focus session early and confirm the overlay closes.
+
+SECTION: MANUAL TEST PLAN — MOBILE
+----------------------------------
+REF-0125: Open the app on a narrow phone screen.
+REF-0126: Confirm the five bottom navigation controls remain usable.
+REF-0127: Confirm the Study Centre cards fit the viewport width.
+REF-0128: Confirm buttons have touch-friendly heights.
+REF-0129: Confirm the prayer form does not overflow horizontally.
+REF-0130: Confirm the collection form does not overflow horizontally.
+REF-0131: Confirm the focus overlay fits without horizontal scrolling.
+REF-0132: Confirm the reading text remains comfortably readable.
+REF-0133: Rotate the phone and confirm the page remains usable.
+REF-0134: Test the page in the phone browser used for normal reading.
+
+SECTION: DEPLOYMENT CHECKLIST
+-----------------------------
+REF-0135: Keep a copy of the last working index.html before replacing it.
+REF-0136: Use the upgraded file as the new index.html in the repository root.
+REF-0137: Do not upload the file inside an unserved subfolder by accident.
+REF-0138: Commit the changed file to the intended Git branch.
+REF-0139: Push the commit to the remote repository.
+REF-0140: Wait for GitHub Pages to publish the latest commit.
+REF-0141: Open the HTTPS site rather than an old local file copy.
+REF-0142: Refresh after deployment has completed.
+REF-0143: If an old version appears, check the deployed commit and browser cache.
+REF-0144: Test the live site on both desktop and mobile.
+
+SECTION: TROUBLESHOOTING NOTES
+------------------------------
+REF-0145: If a passage fails to load, check the internet connection and Bible text service.
+REF-0146: If voice narration is silent, check browser voice availability and media volume.
+REF-0147: If a voice list is empty, wait for the browser to populate its speech voices.
+REF-0148: If a prayer is not retained, check browser storage permissions.
+REF-0149: If a collection is missing, check that the same browser profile and site origin are in use.
+REF-0150: If the goal appears incorrect, reload and inspect the local daily goal setting.
+REF-0151: If the focus clock stops, keep the app page open while the session runs.
+REF-0152: If the layout is too wide, inspect the viewport meta tag and custom CSS changes.
+REF-0153: If a deployment is stale, confirm the repository branch configured for Pages.
+REF-0154: If local data is important, export a backup before clearing browser storage.
+
+SECTION: FUTURE MAINTENANCE RULES
+---------------------------------
+REF-0155: Keep the application usable without a JavaScript framework.
+REF-0156: Keep the dark-only visual theme unless the owner requests a theme change.
+REF-0157: Preserve the existing 66-book navigation data.
+REF-0158: Preserve the existing translation selector values.
+REF-0159: Do not rename existing storage keys without a migration plan.
+REF-0160: Do not remove voice controls while adding new study features.
+REF-0161: Do not replace the existing verse sheet without testing saved highlights.
+REF-0162: Keep new features modular and use a unique storage-key prefix.
+REF-0163: Validate all imported data before writing it into local storage.
+REF-0164: Prefer clear status messages over silent failures.
+REF-0165: Keep mobile touch targets large enough for comfortable use.
+REF-0166: Test keyboard access after changing navigation or modal behaviour.
+
+SECTION: NAVIGATION ACCEPTANCE CRITERIA
+---------------------------------------
+CHECK-0167: The Read navigation item opens the reading section.
+CHECK-0168: The Today navigation item opens the daily verse and reference finder.
+CHECK-0169: The Journal navigation item opens the journal editor and entry list.
+CHECK-0170: The Saved navigation item opens saved verses and backup controls.
+CHECK-0171: The Study navigation item opens the Study Centre.
+CHECK-0172: Only one primary page should be visible after a navigation action.
+CHECK-0173: The active navigation item should expose aria-current page state.
+CHECK-0174: Navigation should remain available at the bottom of a mobile viewport.
+CHECK-0175: The sticky header should remain readable while scrolling.
+CHECK-0176: The reading page should remain the initial page after a fresh visit.
+
+SECTION: READING PRESENTATION ACCEPTANCE CRITERIA
+-------------------------------------------------
+CHECK-0177: The page uses a dark-only colour scheme.
+CHECK-0178: The page background uses the established deep green-black palette.
+CHECK-0179: Reader text uses the selected reader font.
+CHECK-0180: Reader text size can be increased.
+CHECK-0181: Reader text size can be decreased.
+CHECK-0182: The font preview reflects the selected font.
+CHECK-0183: Verse numbers remain visually distinct from verse text.
+CHECK-0184: The selected verse receives a visible outline.
+CHECK-0185: The currently narrated verse receives a separate reading state.
+CHECK-0186: Long verse text wraps within the reading column.
+
+SECTION: DATA ENTRY ACCEPTANCE CRITERIA
+---------------------------------------
+CHECK-0187: Prayer titles cannot be empty.
+CHECK-0188: Prayer details are optional.
+CHECK-0189: Collection names cannot be empty.
+CHECK-0190: Collection references cannot be empty.
+CHECK-0191: Collection notes are optional.
+CHECK-0192: Daily goal values are clamped to the supported range.
+CHECK-0193: Repeated daily chapter entries are not duplicated.
+CHECK-0194: Delete operations require a confirmation step.
+CHECK-0195: A failed local storage write produces a visible warning.
+CHECK-0196: Empty lists show a useful instruction.
+
+SECTION: ACCESSIBILITY ACCEPTANCE CRITERIA
+------------------------------------------
+CHECK-0197: All new buttons use button elements.
+CHECK-0198: All new inputs have visible labels.
+CHECK-0199: The focus overlay has dialog semantics.
+CHECK-0200: The focus overlay has an accessible title.
+CHECK-0201: The goal status is updated as progress changes.
+CHECK-0202: The reading view retains its live status region.
+CHECK-0203: Keyboard users can activate buttons with Enter.
+CHECK-0204: Keyboard users can activate buttons with Space.
+CHECK-0205: Focus indicators remain visible against dark surfaces.
+CHECK-0206: The interface does not rely only on colour to communicate state.
+
+SECTION: PERFORMANCE ACCEPTANCE CRITERIA
+----------------------------------------
+CHECK-0207: The Study Centre renders only a small number of local records at a time.
+CHECK-0208: Prayer list sorting happens in memory after reading local data.
+CHECK-0209: Collection list sorting happens in memory after reading local data.
+CHECK-0210: The focus timer uses one interval while active.
+CHECK-0211: The focus timer clears its interval when stopped.
+CHECK-0212: The focus timer clears its interval when the page is hidden.
+CHECK-0213: No polling loop is used for reading goal progress.
+CHECK-0214: No remote font dependency is required.
+CHECK-0215: No external framework is loaded for the Study Centre.
+CHECK-0216: The original chapter request flow remains unchanged.
+
+END OF VERSION 5.0 PROJECT HANDBOOK
+-->
+
+<!--
+VERSION 5.0 — EXTENDED QUALITY ASSURANCE MATRIX
+The following cases are written as repeatable manual test procedures.
+Each case is deliberately explicit so regressions can be found after future edits.
+
+
+QA CASE 001: FRESH INSTALLATION
+---------------------------------
+QA-001-01: Open the file in a supported browser.
+QA-001-02: Wait for the initial reader to initialise.
+QA-001-03: Confirm the default book selector has a valid value.
+QA-001-04: Confirm the default chapter selector has a valid value.
+QA-001-05: Confirm the app starts on the Read page.
+QA-001-06: Confirm the Study page can be opened.
+QA-001-07: Confirm the daily goal displays its default value.
+QA-001-08: Confirm the prayer list shows its empty state.
+QA-001-09: Confirm the collections list shows its empty state.
+QA-001-10: Confirm there are no JavaScript errors during startup.
+
+QA CASE 002: PERSISTED SETTINGS
+---------------------------------
+QA-002-01: Change the reader font.
+QA-002-02: Change the reader text size.
+QA-002-03: Reload the page.
+QA-002-04: Confirm the font selection is restored.
+QA-002-05: Confirm the text size is restored.
+QA-002-06: Confirm the dark-only palette is still active.
+QA-002-07: Confirm the saved reading location is restored.
+QA-002-08: Confirm the translation selection is restored.
+QA-002-09: Confirm the app does not reset unrelated saved entries.
+QA-002-10: Confirm the page remains navigable after restoration.
+
+QA CASE 003: DAILY GOAL BOUNDARIES
+------------------------------------
+QA-003-01: Set the goal to one chapter.
+QA-003-02: Record one chapter.
+QA-003-03: Confirm the progress reaches one hundred percent.
+QA-003-04: Set the goal to twenty chapters.
+QA-003-05: Confirm the existing completion count remains unchanged.
+QA-003-06: Enter zero and change focus away from the field.
+QA-003-07: Confirm the stored goal is clamped to one.
+QA-003-08: Enter a value above twenty.
+QA-003-09: Confirm the stored goal is clamped to twenty.
+QA-003-10: Enter non-numeric text where the browser permits it and confirm a safe default.
+
+QA CASE 004: DAILY GOAL DUPLICATE PREVENTION
+----------------------------------------------
+QA-004-01: Select a Bible book and chapter.
+QA-004-02: Record that chapter for today.
+QA-004-03: Record the same chapter again.
+QA-004-04: Confirm only one copy is stored for the date.
+QA-004-05: Select another chapter.
+QA-004-06: Record the second chapter.
+QA-004-07: Confirm the daily count increases by one.
+QA-004-08: Reload the app.
+QA-004-09: Confirm today's progress is retained.
+QA-004-10: Confirm the progress bar matches the stored count and goal.
+
+QA CASE 005: PRAYER TITLE VALIDATION
+--------------------------------------
+QA-005-01: Leave the prayer title empty.
+QA-005-02: Press Add prayer.
+QA-005-03: Confirm the app asks for a title.
+QA-005-04: Enter a title with ordinary text.
+QA-005-05: Add the prayer without a details body.
+QA-005-06: Confirm the record appears in the list.
+QA-005-07: Confirm the title is displayed accurately.
+QA-005-08: Reload the page.
+QA-005-09: Confirm the prayer remains present.
+QA-005-10: Confirm the counter reflects the new record.
+
+QA CASE 006: PRAYER DETAILS FORMATTING
+----------------------------------------
+QA-006-01: Enter a prayer title.
+QA-006-02: Enter a body with multiple lines.
+QA-006-03: Add the prayer.
+QA-006-04: Confirm line breaks remain visible.
+QA-006-05: Enter punctuation and apostrophes.
+QA-006-06: Confirm punctuation displays normally.
+QA-006-07: Enter angle brackets as ordinary text.
+QA-006-08: Confirm the text is not interpreted as markup.
+QA-006-09: Reload the page.
+QA-006-10: Confirm the same body remains readable.
+
+QA CASE 007: PRAYER ANSWERED STATE
+------------------------------------
+QA-007-01: Add a new prayer record.
+QA-007-02: Confirm its initial label is Prayer.
+QA-007-03: Press Mark answered.
+QA-007-04: Confirm its label changes to Answered.
+QA-007-05: Press Mark active.
+QA-007-06: Confirm its label returns to Prayer.
+QA-007-07: Reload the page.
+QA-007-08: Confirm the latest state is retained.
+QA-007-09: Check the prayer counter.
+QA-007-10: Confirm toggling state does not create duplicate records.
+
+QA CASE 008: PRAYER DELETION
+------------------------------
+QA-008-01: Add a disposable prayer record.
+QA-008-02: Press Delete for that record.
+QA-008-03: Cancel the confirmation.
+QA-008-04: Confirm the record remains present.
+QA-008-05: Press Delete again.
+QA-008-06: Confirm the deletion.
+QA-008-07: Confirm the record disappears.
+QA-008-08: Reload the page.
+QA-008-09: Confirm the record remains deleted.
+QA-008-10: Confirm other prayer records remain intact.
+
+QA CASE 009: COLLECTION REQUIRED FIELDS
+-----------------------------------------
+QA-009-01: Leave the collection name empty.
+QA-009-02: Enter a Bible reference.
+QA-009-03: Press Save to collection.
+QA-009-04: Confirm the app requests both required fields.
+QA-009-05: Enter a collection name.
+QA-009-06: Clear the reference.
+QA-009-07: Press Save to collection again.
+QA-009-08: Confirm the app requests both required fields.
+QA-009-09: Enter both required fields.
+QA-009-10: Confirm the record is saved.
+
+QA CASE 010: COLLECTION NOTE HANDLING
+---------------------------------------
+QA-010-01: Enter a collection name.
+QA-010-02: Enter a Bible reference.
+QA-010-03: Leave the note empty.
+QA-010-04: Save the collection entry.
+QA-010-05: Confirm the entry appears without a note paragraph.
+QA-010-06: Add a second entry with a note.
+QA-010-07: Confirm the note is displayed.
+QA-010-08: Use multiple lines in the note.
+QA-010-09: Confirm line breaks are preserved.
+QA-010-10: Reload and confirm both entries remain.
+
+QA CASE 011: COLLECTION OPENING
+---------------------------------
+QA-011-01: Save a collection entry with a valid reference.
+QA-011-02: Open the Study page.
+QA-011-03: Locate the saved collection entry.
+QA-011-04: Press Open passage.
+QA-011-05: Confirm the Today page is shown.
+QA-011-06: Confirm the reference field is populated.
+QA-011-07: Confirm the existing finder is activated.
+QA-011-08: Confirm the result is rendered by the existing passage finder.
+QA-011-09: Use a reference that the service cannot resolve.
+QA-011-10: Confirm the finder shows its normal error feedback.
+
+QA CASE 012: COLLECTION DELETION
+----------------------------------
+QA-012-01: Create two collection entries.
+QA-012-02: Press Remove on the first entry.
+QA-012-03: Cancel the confirmation.
+QA-012-04: Confirm both entries remain.
+QA-012-05: Press Remove again and confirm.
+QA-012-06: Confirm only the first entry is removed.
+QA-012-07: Reload the page.
+QA-012-08: Confirm the second entry remains.
+QA-012-09: Confirm the collection counter is updated.
+QA-012-10: Confirm bookmarks and notes were not affected.
+
+QA CASE 013: FOCUS SESSION INITIAL STATE
+------------------------------------------
+QA-013-01: Choose a five-minute session.
+QA-013-02: Press Start focus session.
+QA-013-03: Confirm the overlay becomes visible.
+QA-013-04: Confirm the clock starts at five minutes.
+QA-013-05: Confirm the overlay has a labelled dialog role.
+QA-013-06: Confirm the passage quote is visible.
+QA-013-07: Confirm the End session button is visible.
+QA-013-08: Confirm the page is not navigated away.
+QA-013-09: Confirm the timer begins counting down.
+QA-013-10: Confirm the overlay remains legible on a phone viewport.
+
+QA CASE 014: FOCUS SESSION EARLY STOP
+---------------------------------------
+QA-014-01: Start a ten-minute focus session.
+QA-014-02: Wait until the clock changes.
+QA-014-03: Press End session.
+QA-014-04: Confirm the overlay closes.
+QA-014-05: Confirm the interval is cleared.
+QA-014-06: Start another session.
+QA-014-07: Confirm a second timer can start normally.
+QA-014-08: End the second session early.
+QA-014-09: Confirm the overlay closes again.
+QA-014-10: Confirm no duplicate timers remain active.
+
+QA CASE 015: FOCUS SESSION COMPLETION
+---------------------------------------
+QA-015-01: Start the shortest available focus session.
+QA-015-02: Keep the app open until the countdown ends.
+QA-015-03: Confirm the clock reaches zero.
+QA-015-04: Confirm the overlay closes.
+QA-015-05: Confirm a completion message is shown.
+QA-015-06: Confirm a completion record is saved.
+QA-015-07: Confirm the page remains usable after completion.
+QA-015-08: Start another focus session.
+QA-015-09: Confirm the new timer begins at its full duration.
+QA-015-10: Confirm the previous interval is not still running.
+
+QA CASE 016: NAVIGATION WHILE USING STUDY CENTRE
+--------------------------------------------------
+QA-016-01: Open the Study page.
+QA-016-02: Switch to Read.
+QA-016-03: Switch to Today.
+QA-016-04: Switch to Journal.
+QA-016-05: Switch to Saved.
+QA-016-06: Return to Study.
+QA-016-07: Confirm all Study Centre records remain visible.
+QA-016-08: Confirm the active navigation state is correct.
+QA-016-09: Confirm the reader chapter remains selected.
+QA-016-10: Confirm navigation does not clear local data.
+
+QA CASE 017: STORAGE UNAVAILABLE
+----------------------------------
+QA-017-01: Use browser settings or a test profile to restrict local storage.
+QA-017-02: Open the Study Centre.
+QA-017-03: Attempt to add a prayer.
+QA-017-04: Observe whether the browser permits the write.
+QA-017-05: If the write fails, confirm an error is logged.
+QA-017-06: Confirm the app does not report a false save success.
+QA-017-07: Restore normal browser storage permissions.
+QA-017-08: Reload the app.
+QA-017-09: Confirm the app remains usable.
+QA-017-10: Export a backup after storage is available again.
+
+QA CASE 018: LARGE LOCAL LISTS
+--------------------------------
+QA-018-01: Add several prayer records.
+QA-018-02: Add several collection records.
+QA-018-03: Reload the app.
+QA-018-04: Confirm the lists render in a reasonable time.
+QA-018-05: Confirm newest records appear first.
+QA-018-06: Delete one record from the middle of each list.
+QA-018-07: Confirm the remaining records remain visible.
+QA-018-08: Confirm counters match the stored arrays.
+QA-018-09: Confirm no horizontal overflow appears.
+QA-018-10: Confirm the reader remains responsive.
+
+QA CASE 019: KEYBOARD NAVIGATION
+----------------------------------
+QA-019-01: Use Tab to reach the top header controls.
+QA-019-02: Continue with Tab to reach reader controls.
+QA-019-03: Continue to the bottom navigation.
+QA-019-04: Open the Study page with the keyboard.
+QA-019-05: Tab through the goal input and action button.
+QA-019-06: Tab through the prayer form.
+QA-019-07: Tab through the collection form.
+QA-019-08: Tab to the focus session button.
+QA-019-09: Start and end a focus session using keyboard activation.
+QA-019-10: Confirm focus indicators are visible throughout.
+
+QA CASE 020: REDUCED MOTION PREFERENCE
+----------------------------------------
+QA-020-01: Enable reduced motion in the operating system.
+QA-020-02: Reload the application.
+QA-020-03: Confirm the stylesheet reduces transitions.
+QA-020-04: Open the Study page.
+QA-020-05: Change the daily goal.
+QA-020-06: Confirm the progress update remains understandable.
+QA-020-07: Start a focus session.
+QA-020-08: Confirm the overlay opens without unnecessary animation.
+QA-020-09: End the focus session.
+QA-020-10: Confirm all controls remain responsive.
+
+QA CASE 021: RESPONSIVE LAYOUT
+--------------------------------
+QA-021-01: Test at a narrow mobile viewport.
+QA-021-02: Test at a medium tablet viewport.
+QA-021-03: Test at a wide desktop viewport.
+QA-021-04: Confirm cards do not exceed the viewport width.
+QA-021-05: Confirm text wraps within card boundaries.
+QA-021-06: Confirm buttons remain reachable.
+QA-021-07: Confirm forms do not overlap labels.
+QA-021-08: Confirm the focus overlay remains centred.
+QA-021-09: Confirm the bottom navigation does not cover key content.
+QA-021-10: Confirm there is no unintended horizontal scrolling.
+
+QA CASE 022: BACKUP COMPATIBILITY REVIEW
+------------------------------------------
+QA-022-01: Create a backup using the existing backup control.
+QA-022-02: Confirm the downloaded file is valid JSON.
+QA-022-03: Confirm existing reader data is represented as expected by version four.
+QA-022-04: Confirm restoring a test backup still works.
+QA-022-05: Confirm the Study Centre keys are stored separately.
+QA-022-06: Do not assume the original backup function automatically includes new keys.
+QA-022-07: Before cross-device migration, export the Study Centre data separately if needed.
+QA-022-08: Keep a copy of the source file before changing backup logic.
+QA-022-09: Test restoration using a duplicate browser profile.
+QA-022-10: Verify notes and highlights after restoration.
+
+QA CASE 023: GITHUB PAGES DEPLOYMENT
+--------------------------------------
+QA-023-01: Place the file in the repository root as index.html.
+QA-023-02: Check that the repository is configured for GitHub Pages.
+QA-023-03: Commit the new file.
+QA-023-04: Push the commit to the configured branch.
+QA-023-05: Wait for the deployment workflow to complete.
+QA-023-06: Open the published HTTPS address.
+QA-023-07: Confirm the browser title identifies version five.
+QA-023-08: Open the Study tab.
+QA-023-09: Add a temporary prayer and reload the site.
+QA-023-10: Remove the temporary record after the persistence test.
+
+QA CASE 024: BROWSER COMPATIBILITY REVIEW
+-------------------------------------------
+QA-024-01: Test the app in Firefox desktop.
+QA-024-02: Test the app in a Chromium-based desktop browser.
+QA-024-03: Test the app in the primary Android browser.
+QA-024-04: Check SpeechSynthesis support before expecting narration.
+QA-024-05: Check SpeechRecognition support before expecting microphone commands.
+QA-024-06: Confirm missing optional APIs do not block reading.
+QA-024-07: Confirm local storage errors are handled gracefully.
+QA-024-08: Confirm the fetch request reports network errors.
+QA-024-09: Confirm the page remains usable without microphone permission.
+QA-024-10: Document browser-specific differences before changing core code.
+
+QA CASE 025: RELEASE SIGN-OFF
+-------------------------------
+QA-025-01: Confirm the original WEB and KJV controls are present.
+QA-025-02: Confirm all 66 books remain available.
+QA-025-03: Confirm chapter navigation works.
+QA-025-04: Confirm verse highlighting works in all four colours.
+QA-025-05: Confirm verse notes can be saved.
+QA-025-06: Confirm voice playback controls remain present.
+QA-025-07: Confirm journal entries can be saved.
+QA-025-08: Confirm the new Study Centre can be opened.
+QA-025-09: Confirm prayer entries can be added and updated.
+QA-025-10: Confirm verse collections can be saved and opened.
+
+END OF EXTENDED QUALITY ASSURANCE MATRIX
+-->
+<!--
+VERSION 5.0 — FINAL RELEASE VERIFICATION CHECKLIST
+RELEASE-001: Confirm the final document begins with a valid doctype declaration.
+RELEASE-002: Confirm the document language is set to English.
+RELEASE-003: Confirm the viewport metadata is present for mobile browsers.
+RELEASE-004: Confirm the theme colour metadata matches the dark visual design.
+RELEASE-005: Confirm the page title identifies The Brinton Bible 5.0.
+RELEASE-006: Confirm all style rules remain inside the document head.
+RELEASE-007: Confirm the Study Centre section is inside the main content element.
+RELEASE-008: Confirm the focus overlay is outside the main reading flow.
+RELEASE-009: Confirm the navigation includes the Study destination.
+RELEASE-010: Confirm the original reader script remains in the document.
+RELEASE-011: Confirm the additive Study Centre module is placed before the script closes.
+RELEASE-012: Confirm the project handbook is an HTML comment and not visible page content.
+RELEASE-013: Confirm the quality assurance matrix is an HTML comment.
+RELEASE-014: Confirm the document has a closing body element.
+RELEASE-015: Confirm the document has a closing html element.
+RELEASE-016: Confirm the script parses without syntax errors in a modern browser.
+RELEASE-017: Confirm there are no duplicate IDs in the live HTML elements.
+RELEASE-018: Confirm each new button has a unique ID.
+RELEASE-019: Confirm each new input has an associated label.
+RELEASE-020: Confirm all new storage keys use the brintonBible5 prefix.
+RELEASE-021: Confirm no original version-four storage key was renamed.
+RELEASE-022: Confirm no existing Bible book entry was removed.
+RELEASE-023: Confirm the chapter counts remain aligned with the book list.
+RELEASE-024: Confirm WEB remains the default translation where configured.
+RELEASE-025: Confirm KJV remains selectable where supported by the text service.
+RELEASE-026: Confirm the original voice engine still loads available device voices.
+RELEASE-027: Confirm the original play control remains active.
+RELEASE-028: Confirm the original pause control remains active.
+RELEASE-029: Confirm the original resume control remains active.
+RELEASE-030: Confirm the original stop control remains active.
+RELEASE-031: Confirm the original microphone command control remains available.
+RELEASE-032: Confirm the four original highlight colour choices remain available.
+RELEASE-033: Confirm clearing a highlight remains available.
+RELEASE-034: Confirm the verse note editor remains available.
+RELEASE-035: Confirm the verse sharing control remains available.
+RELEASE-036: Confirm the daily verse view remains available.
+RELEASE-037: Confirm the journal editor remains available.
+RELEASE-038: Confirm the journal search remains available.
+RELEASE-039: Confirm the saved verse search remains available.
+RELEASE-040: Confirm backup download remains available.
+RELEASE-041: Confirm backup restore remains available.
+RELEASE-042: Confirm reader font selection remains available.
+RELEASE-043: Confirm reader font size controls remain available.
+RELEASE-044: Confirm clear Bible cache remains available.
+RELEASE-045: Confirm the reading goal is independent from the journal.
+RELEASE-046: Confirm prayer records are independent from verse collections.
+RELEASE-047: Confirm verse collections are independent from bookmarks.
+RELEASE-048: Confirm focus sessions can be ended by the user.
+RELEASE-049: Confirm focus timers are cleared when the page is left.
+RELEASE-050: Confirm the app does not claim focus timing continues after closing the page.
+RELEASE-051: Confirm no password field was added to the Study Centre.
+RELEASE-052: Confirm no third-party analytics script was added.
+RELEASE-053: Confirm no remote executable script was added.
+RELEASE-054: Confirm user-entered text is displayed as text.
+RELEASE-055: Confirm list deletion requires confirmation.
+RELEASE-056: Confirm empty-state messages explain the next useful action.
+RELEASE-057: Confirm local storage write failures are not silently reported as success.
+RELEASE-058: Confirm the mobile layout does not require horizontal scrolling.
+RELEASE-059: Confirm the dark theme remains the only theme.
+RELEASE-060: Confirm the final deployed site is tested after publishing.
+RELEASE-061: Confirm a working source copy is retained before future edits.
+RELEASE-062: Confirm the owner exports a backup before changing devices.
+RELEASE-063: Confirm the file is named index.html when used as the GitHub Pages entry point.
+RELEASE-064: Confirm the deployment branch matches the repository Pages configuration.
+RELEASE-065: Confirm the final release is checked on both desktop and mobile.
+END OF FINAL RELEASE VERIFICATION CHECKLIST
+-->
